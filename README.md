@@ -1,11 +1,12 @@
 # MaTeeMaTisch
 
-Übungsseite zum Ableiten für die Oberstufe (berufliches Gymnasium, Baden-Württemberg). Alles steckt in
+Übungsseite zum Ableiten und Aufleiten für die Oberstufe (berufliches Gymnasium, Baden-Württemberg). Alles steckt in
 `mateematisch.html` und läuft ohne Server und ohne Internet im Browser, optimiert für das iPad.
 
 - Zufallsaufgaben: ganzrational, gebrochenrational, Exponential, Sinus/Kosinus, Wurzel/Logarithmus
 - Auswahl, ob Kettenregel, Produktregel und (im erhöhten Niveau) Quotientenregel geübt werden
 - drei Schwierigkeiten, "Schwer" auch mit ungewohnten Schreibweisen; grundlegendes und erhöhtes Niveau
+- Aufleiten: Grundfunktionen, Summen und lineare Verkettung, im erhöhten Niveau auch ln(x) zu 1/x
 - jede richtige Schreibweise zählt, typische Fehler werden erkannt
 - drei Tipps und ein vollständiger Lösungsweg
 - Auswahl und Zähler bleiben nur auf dem eigenen Gerät gespeichert

@@ -1,0 +1,17 @@
+# MaTeeMaTisch
+
+Übungsseite zum Ableiten für die Oberstufe (berufliches Gymnasium, Baden-Württemberg). Alles steckt in
+`mateematisch.html` und läuft ohne Server und ohne Internet im Browser, optimiert für das iPad.
+
+- Zufallsaufgaben: ganzrational, gebrochenrational, Exponential, Sinus/Kosinus, Wurzel/Logarithmus
+- Auswahl, ob Kettenregel, Produktregel und (im erhöhten Niveau) Quotientenregel geübt werden
+- drei Schwierigkeiten, "Schwer" auch mit ungewohnten Schreibweisen; grundlegendes und erhöhtes Niveau
+- jede richtige Schreibweise zählt, typische Fehler werden erkannt
+- drei Tipps und ein vollständiger Lösungsweg
+- Auswahl und Zähler bleiben nur auf dem eigenen Gerät gespeichert
+
+Tests: `node --test tests/*.mjs`
+
+Das Logo beruht auf dem Entwurf aus einem Schülerprojekt.
+
+Lizenz: GPL-3.0-or-later, © 2026 Patrick Hetzel

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<!-- MaTeeMaTisch: Ableiten üben. © 2026 Patrick Hetzel, GPL-3.0-or-later (siehe LICENSE). Ohne Internet und ohne Server nutzbar. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaTeeMaTisch: Ableiten üben</title>
+<meta name="description" content="Ableiten üben mit Zufallsaufgaben, Tipps in Stufen und Prüfung der eigenen Lösung.">
+<meta name="apple-mobile-web-app-title" content="MaTeeMaTisch">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<script>try { const m = localStorage.getItem('mateematisch-thema'); if (m ? m === 'dunkel' : matchMedia('(prefers-color-scheme:dark)').matches) document.documentElement.classList.add('dunkel'); } catch {}</script>
+<style>
+:root { --grund:#e6efe3; --flaeche:#fff; --text:#1c241b; --leise:#55614f; --rand:#2f2622; --brett:#d8c994; --kante:#a8935a; --gruen:#0a7d36; --gruenhell:#cfe9d3; --auf:#fff; --rot:#a3301c; --rothell:#fbe3da; --taste:#fff; --funktion:#e2f0dd; }
+.dunkel { --grund:#141c16; --flaeche:#202b23; --text:#edf2ea; --leise:#a9b7a6; --rand:#0a0d0a; --brett:#4c4229; --kante:#2f2818; --gruen:#4cc27a; --gruenhell:#1f4a2f; --auf:#08210f; --rot:#ffb19c; --rothell:#53281d; --taste:#2b382f; --funktion:#234130; color-scheme:dark; }
+* { box-sizing:border-box; margin:0; } [hidden] { display:none !important; }
+body { background:var(--grund); color:var(--text); font:17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif; padding:10px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left)); -webkit-text-size-adjust:100%; }
+button { font:inherit; font-weight:600; color:var(--text); background:var(--flaeche); border:2px solid var(--rand); border-radius:12px; min-height:44px; padding:6px 14px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+button:active { transform:translateY(1px); } :focus-visible { outline:3px solid var(--gruen); outline-offset:2px; }
+.wichtig { background:var(--gruen); color:var(--auf); }
+math { font-size:1.12em; }
+header, main, footer { max-width:1180px; margin:0 auto; }
+header { display:flex; align-items:center; gap:14px; }
+#tasse { flex:none; width:104px; height:92px; } h1 { font-size:30px; line-height:1.05; font-weight:800; letter-spacing:-.01em; } h1 i { font-style:normal; color:var(--gruen); } h1 b { font-weight:inherit; color:#80682f; } .dunkel h1 b { color:#d2bd7d; }
+header p { color:var(--leise); } header div { flex:1; min-width:0; }
+#tee { transition:all .6s ease-out; } #blaetter { transform-origin:120px 46px; transform:scale(0); transition:transform .6s .3s cubic-bezier(.3,1.6,.6,1); } .voll #blaetter { transform:none; }
+#thema { position:relative; flex:none; display:flex; justify-content:space-between; align-items:center; width:64px; height:34px; min-height:0; padding:0 6px; border-radius:17px; }
+#thema::before { content:""; position:absolute; top:1px; left:1px; width:28px; height:28px; border-radius:50%; background:#ffd257; transition:transform .18s; }
+#thema svg { position:relative; width:18px; height:18px; color:var(--leise); } #thema .sonne { color:#5a3d00; }
+.dunkel #thema::before { transform:translateX(30px); background:#c9d6ee; } .dunkel #thema .sonne { color:var(--leise); } .dunkel #thema .mond { color:#1b2433; }
+main { display:grid; gap:16px; margin-top:10px; grid-template-areas:"wahl" "brett" "hilfe"; grid-template-columns:minmax(0,1fr); }
+@media (min-width:1000px) { main { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); grid-template-rows:auto 1fr; grid-template-areas:"brett wahl" "brett hilfe"; } }
+#wahl { grid-area:wahl; min-width:0; } #kurz { display:none; } #ohne { color:var(--leise); font-size:15px; margin-top:4px; } #wahl fieldset { border:0; padding:0; margin-bottom:10px; min-width:0; } legend { font-weight:700; padding:0; margin-bottom:4px; }
+.reihe { display:flex; flex-wrap:wrap; gap:8px; } .reihe button { padding:4px 12px; font-size:16px; } .reihe button[aria-pressed=true] { background:var(--gruen); color:var(--auf); }
+.paar { display:flex; flex-wrap:wrap; gap:0 28px; }
+#brett { grid-area:brett; align-self:start; background:var(--brett); border:4px solid var(--rand); border-radius:6px; padding:14px 16px 16px; box-shadow:0 12px 0 var(--kante), 0 16px 0 var(--rand); margin-bottom:16px; }
+#aufgabe { font-size:26px; padding:8px 0 14px; overflow-x:auto; overflow-y:hidden; text-align:center; }
+#blatt { background:var(--flaeche); border:2px solid var(--rand); border-radius:12px; overflow:hidden; }
+#vorschau { display:flex; align-items:center; min-height:74px; padding:6px 14px; font-size:23px; overflow-x:auto; gap:.3em; } #vorschau span { font-size:16px; color:var(--leise); }
+#eingabe { display:block; width:100%; border:0; border-top:2px dashed var(--kante); border-radius:0; background:transparent; color:var(--text); font:20px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace; padding:9px 14px; } #eingabe:focus { outline:none; box-shadow:inset 0 0 0 3px var(--gruen); border-radius:0 0 9px 9px; }
+#meldung { border-radius:12px; padding:9px 14px; margin-top:10px; background:var(--rothell); color:var(--rot); font-weight:600; } #meldung.gut { background:var(--gruenhell); color:var(--text); }
+#aktionen { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; } #aktionen button { flex:1 1 auto; }
+#tasten { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; } #tasten button { padding:0; min-height:48px; font-size:20px; background:var(--taste); } #tasten .f { background:var(--funktion); font-size:18px; } #tasten .breit { grid-column:span 2; } #tasten math { font-size:1em; pointer-events:none; }
+#hilfe { grid-area:hilfe; align-self:start; } #hilfe h2 { font-size:20px; margin-bottom:6px; } #hilfe ol { list-style:none; padding:0; display:grid; gap:10px; }
+#hilfe li { background:var(--flaeche); border-left:6px solid var(--gruen); border-radius:0 12px 12px 0; padding:10px 14px; overflow-x:auto; } #hilfe li.loesung { border-color:var(--kante); } #hilfe li strong { display:block; } .schritt { margin:8px 0; } .schritt math { font-size:1.2em; }
+#leer { color:var(--leise); max-width:60ch; }
+footer { margin-top:22px; color:var(--leise); font-size:15px; } footer a { color:inherit; margin-right:14px; }
+@media (max-width:600px) { #kurz { display:list-item; font-weight:600; padding:8px 4px; cursor:pointer; } #wahl[open] #kurz { margin-bottom:6px; } main { gap:8px; } body { padding:8px 10px 16px; } header { gap:8px; } #tasse { width:74px; height:66px; } h1 { font-size:23px; } header p { font-size:15px; } #brett { padding:8px 8px 10px; } #aufgabe { font-size:21px; } #vorschau { font-size:20px; min-height:62px; } #tasten { gap:4px; } #tasten button { min-height:46px; border-radius:9px; } #tasten .f { font-size:16px; } .reihe { gap:6px; } .reihe button { padding:3px 10px; font-size:15px; min-height:40px; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <svg id="tasse" viewBox="0 0 240 230" role="img" aria-label="Teetasse"><g stroke="#3e302c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 142 120 78 232 142 120 206Z" fill="#c3b076"/><path d="M8 142V160L120 224V206Z" fill="#a8935a"/><path d="M232 142V160L120 224V206Z" fill="#93804a"/><path d="M45 163 157 99M83 185 195 121" fill="none" stroke-width="4"/><path d="M157 185V203M195 163V181" stroke-width="5"/></g><g stroke="#111" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="120" cy="143" rx="68" ry="33" fill="#fff"/><path d="M160 80C204 66 206 122 156 120" fill="none" stroke-width="25"/><path d="M160 80C204 66 206 122 156 120" fill="none" stroke="#0d9243" stroke-width="10"/><path d="M74 72C72 118 86 154 120 154S168 118 166 72Z" fill="#0d9243"/><path d="M156 86C155 118 141 143 112 147C146 156 162 120 162 84Z" fill="#2a6315" stroke="none"/><ellipse cx="120" cy="72" rx="46" ry="26" fill="#fff"/><g stroke="none" ><g id="tee" ><ellipse rx="36" ry="17.5" fill="#0d9243" stroke="#111" stroke-width="5"/><path d="M-12 -5Q-9 -8.500 -4 -7.500H12M-4.500 -7V8M5 -7V5Q5 8.500 9 7.500" fill="none" stroke="#111" stroke-width="4.400"/></g></g></g><g id="blaetter" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M117 45C96 45 86 28 87 10C106 12 119 24 117 45Z" fill="#0d9243"/><path d="M123 47C120 24 134 9 157 6C158 30 146 46 123 47Z" fill="#0d9243"/><path d="M99 23 112 38M145 19 129 39" stroke-width="4" fill="none"/></g></svg>
+  <div><h1>Ma<i>Tee</i>Ma<b>Tisch</b></h1><p id="stand"></p></div>
+  <button id="thema" role="switch" aria-label="Dunkle Oberfläche"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.8" fill="currentColor"/><path d="M19.6 12.0L22.4 12.0M17.4 17.4L19.4 19.4M12.0 19.6L12.0 22.4M6.6 17.4L4.6 19.4M4.4 12.0L1.6 12.0M6.6 6.6L4.6 4.6M12.0 4.4L12.0 1.6M17.4 6.6L19.4 4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6Z" fill="currentColor"/></svg></button>
+</header>
+<main>
+  <details id="wahl" open><summary id="kurz"></summary>
+    <fieldset><legend>Funktionen</legend><div class="reihe" id="arten"></div></fieldset>
+    <fieldset><legend>Diese Regeln üben</legend><div class="reihe" id="regeln"></div><p id="ohne">Ohne Auswahl kommen nur Potenz-, Faktor- und Summenregel vor.</p></fieldset>
+    <div class="paar">
+      <fieldset><legend>Schwierigkeit</legend><div class="reihe" id="stufen"></div></fieldset>
+      <fieldset><legend>Niveau</legend><div class="reihe" id="niveaus"></div></fieldset>
+    </div>
+  </details>
+  <section id="brett" aria-label="Aufgabe">
+    <div id="aufgabe"></div>
+    <div id="blatt"><div id="vorschau"></div>
+      <input id="eingabe" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Deine Ableitung"></div>
+    <div id="meldung" role="status" hidden></div>
+    <div id="aktionen"><button id="pruefen" class="wichtig">Prüfen</button><button id="tipp"></button><button id="zeigen">Lösung zeigen</button><button id="neu">Neue Aufgabe</button></div>
+    <div id="tasten" role="group" aria-label="Rechentasten"></div>
+  </section>
+  <section id="hilfe" aria-live="polite"><p id="leer">Leite die Funktion ab. Jede richtige Schreibweise zählt, du musst nichts zusammenfassen. Wenn du nicht weiterkommst, hol dir einen Tipp.</p><div id="hilfen" hidden><h2>Tipps</h2><ol id="liste"></ol></div></section>
+</main>
+<footer><a href="https://maphinf.de">maphinf.de</a><a href="https://maphinf.de/impressum.html">Impressum</a><a href="https://maphinf.de/datenschutz.html">Datenschutz</a></footer>
+<script id="kern">
+'use strict';
+/* ---------- Formeln lesen: Schulschreibweise -> Baum ----------
+   Knoten: {o:'z',v,s} Zahl | {o:'x'|'e'|'pi'} | {o:'+'|'-'|'*'|'/'|'^',a,b} (bei '*': p = mit Malpunkt) | {o:'neg',a} | {o:'fn',n,a} */
+const WOERTER = ['wurzel', 'sqrt', 'sin', 'cos', 'ln', 'pi', 'x', 'e'];
+function zerlege(text) {
+  const t = String(text).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[*⋅]/g, '·').replace(/π/g, 'pi').replace(/√/g, 'wurzel').replace(/²/g, '^(2)').replace(/³/g, '^(3)').replace(/:/g, '/'), l = [];
+  for (let i = 0; i < t.length;) {
+    const z = /^\d+(?:[.,]\d+)?/.exec(t.slice(i));
+    if (z) { l.push({ z: z[0] }); i += z[0].length; continue; }
+    if ('+-·/^()□'.includes(t[i])) { l.push(t[i++]); continue; }
+    const w = WOERTER.find(w => t.slice(i).toLowerCase().startsWith(w));
+    if (!w) throw new Error(`„${t[i]}“ verstehe ich hier nicht.`);
+    l.push(w === 'sqrt' ? 'wurzel' : w); i += w.length;
+  }
+  return l;
+}
+function lies(text) {
+  const T = zerlege(text); let i = 0;
+  if (!T.length) throw new Error('Da steht noch nichts.');
+  const beginn = t => t !== undefined && (t.z || !'+-·/^)'.includes(t));
+  function summe() {
+    let a = produkt();
+    while (T[i] === '+' || T[i] === '-') { const o = T[i++]; a = { o, a, b: produkt() }; }
+    return a;
+  }
+  function produkt() {
+    if (T[i] === '-') { i++; return { o: 'neg', a: produkt() }; }
+    if (T[i] === '+') i++;
+    let a = potenz();
+    for (;;) {
+      if (T[i] === '·') { i++; a = { o: '*', p: true, a, b: vorzeichen() }; }
+      else if (T[i] === '/') { i++; a = { o: '/', a, b: vorzeichen() }; }
+      else if (beginn(T[i])) { if (T[i].z && T[i - 1].z) throw new Error('Zwischen zwei Zahlen fehlt ein Rechenzeichen.'); a = { o: '*', a, b: potenz() }; }
+      else return a;
+    }
+  }
+  const vorzeichen = () => T[i] === '-' ? (i++, { o: 'neg', a: vorzeichen() }) : potenz();
+  function potenz() { const a = basis(); if (T[i] === '^') { i++; return { o: '^', a, b: vorzeichen() }; } return a; }
+  function klammer() {
+    i++; const a = summe(); if (T[i] === ')') i++; else if (i < T.length) throw new Error('Mit den Klammern stimmt etwas nicht.');
+    return a;
+  }
+  function basis() {
+    const t = T[i];
+    if (t === undefined) throw new Error('Am Ende fehlt noch etwas.');
+    if (t.z) { i++; return { o: 'z', v: +t.z.replace(',', '.'), s: t.z.replace('.', ',') }; }
+    if (t === '□') { i++; return { o: 'leer' }; }
+    if (t === 'x' || t === 'e' || t === 'pi') { i++; return { o: t }; }
+    if (t === '(') return klammer();
+    if (['sin', 'cos', 'ln', 'wurzel'].includes(t)) {
+      i++; let hoch = null; if (T[i] === '^' && t !== 'wurzel') { i++; hoch = potenz(); }
+      if (!beginn(T[i])) throw new Error(`Nach ${t === 'wurzel' ? 'der Wurzel' : t} fehlt noch etwas.`);
+      let a; if (T[i] === '(') a = klammer(); else { a = potenz(); while (beginn(T[i]) && !['sin', 'cos', 'ln', 'wurzel', '('].includes(T[i])) a = { o: '*', a, b: potenz() }; }
+      const f = { o: 'fn', n: t, a }; return hoch ? { o: '^', a: f, b: hoch } : f;
+    }
+    throw new Error(t === ')' ? 'Mit den Klammern stimmt etwas nicht.' : `Vor „${t}“ fehlt noch etwas.`);
+  }
+  const a = summe(); if (i < T.length) throw new Error(T[i] === ')' ? 'Da ist eine Klammer zu viel.' : 'Das kann ich so nicht lesen.');
+  return a;
+}
+
+/* Für die Vorschau: fehlende Teile werden als leeres Feld □ gezeigt */
+const mitLuecken = t => String(t).replace(/\s+/g, '').replace(/(sin|cos|ln|wurzel|√)$/, '$1(□)').replace(/([(+\-−·*:/^])(?=[)]|$)/g, '$1□').replace(/^$/, '□');
+
+/* ---------- Rechnen: Wert und Ableitung zugleich ([v, d]) ---------- */
+function werte(n, x) {
+  switch (n.o) {
+    case 'z': return [n.v, 0]; case 'x': return [x, 1]; case 'e': return [Math.E, 0]; case 'pi': return [Math.PI, 0]; case 'leer': return [NaN, NaN];
+    case 'neg': { const a = werte(n.a, x); return [-a[0], -a[1]]; }
+    case 'fn': { const [v, d] = werte(n.a, x);
+      if (n.n === 'sin') return [Math.sin(v), Math.cos(v) * d]; if (n.n === 'cos') return [Math.cos(v), -Math.sin(v) * d];
+      if (n.n === 'ln') return [Math.log(v), v > 0 ? d / v : NaN]; return [Math.sqrt(v), d === 0 && v >= 0 ? 0 : d / 2 / Math.sqrt(v)]; }
+  }
+  const [a, c] = werte(n.a, x), [b, d] = werte(n.b, x);
+  switch (n.o) {
+    case '+': return [a + b, c + d]; case '-': return [a - b, c - d]; case '*': return [a * b, c * b + a * d]; case '/': return [a / b, (c * b - a * d) / b / b];
+    case '^': { const p = a ** b; if (d === 0) return [p, c === 0 || b === 0 ? 0 : b * a ** (b - 1) * c]; return [p, p * (d * Math.log(a) + (c === 0 ? 0 : b * c / a))]; }
+  }
+}
+const STELLEN = []; for (let i = 0; i < 46; i++) STELLEN.push(-4.3137 + i * .19173 + .037 * Math.sin(7 * i)); STELLEN.push(5.83, 7.41, 11.27, 19.6);
+/* Verhältnisse, Differenzen usw. zweier Funktionen an vielen Stellen; nur wo beide einen Wert haben */
+function paare(f, g) { return STELLEN.map(x => [f(x), g(x)]).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) < 1e12 && Math.abs(b) < 1e12); }
+const nahe = (a, b, t = 1e-7) => Math.abs(a - b) <= t * (Math.abs(a) + Math.abs(b)) + 1e-9;
+function gleich(f, g, t) { const p = paare(f, g); return p.length >= 8 && p.every(([a, b]) => nahe(a, b, t)); }
+const alsFn = n => x => werte(n, x)[0], ableitungVon = n => x => werte(n, x)[1];
+
+/* ---------- Eingabe beurteilen ---------- */
+function pruefe(eingabe, aufgabe) {
+  const n = typeof eingabe === 'string' ? lies(eingabe) : eingabe, e = alsFn(n), F = lies(aufgabe.f), soll = ableitungVon(F), f = alsFn(F);
+  if (gleich(e, soll)) return { richtig: true };
+  for (const [term, hinweis] of aufgabe.fehler || []) if (gleich(e, alsFn(lies(term)))) return { hinweis };
+  if (gleich(e, f)) return { hinweis: 'Das ist noch die Funktion $f(x)$ selbst. Gesucht ist ihre Ableitung.' };
+  if (gleich(e, x => -soll(x))) return { hinweis: 'Fast! Nur das Vorzeichen stimmt nicht.' };
+  if (gleich(e, ableitungVon(lies(aufgabe.loesung)))) return { hinweis: 'Du hast einmal zu oft abgeleitet. Gesucht ist nur die erste Ableitung.' };
+  if (paare(e, soll).length < 8) return { hinweis: 'Dein Term ist an fast keiner Stelle definiert, an der es $f\'(x)$ ist. Prüfe Wurzeln, Logarithmen und Nenner.' };
+  if (gleich(e, soll, .004)) return { hinweis: 'Sehr nah dran. Hast du gerundet? Rechne mit Brüchen statt mit gerundeten Zahlen.' };
+  const p = paare(e, soll).filter(([, b]) => Math.abs(b) > 1e-6), q = p.map(([a, b]) => a / b), d = paare(e, soll).map(([a, b]) => a - b);
+  if (p.length >= 8 && Math.abs(q[0]) > 1e-6 && q.every(v => nahe(v, q[0], 1e-6))) return { hinweis: 'Der Aufbau stimmt, aber ein konstanter Faktor ist falsch.' };
+  if (d.every(v => nahe(v, d[0], 1e-6))) return { hinweis: 'Fast! Nur ein konstanter Summand stimmt nicht. Was wird beim Ableiten aus einer Zahl ohne $x$?' };
+  return { hinweis: null };
+}
+
+/* ---------- Formeln darstellen (MathML) ---------- */
+const RANG = { '+': 1, '-': 1, neg: 1, '*': 2, '/': 3, '^': 4 };
+function mathml(n, min = 0) {
+  const r = RANG[n.o] || 5, k = s => r < min ? `<mrow><mo>(</mo>${s}<mo>)</mo></mrow>` : s;
+  switch (n.o) {
+    case 'z': return `<mn>${n.s}</mn>`; case 'x': return '<mi>x</mi>'; case 'leer': return '<mi>□</mi>'; case 'e': return '<mi mathvariant="normal">e</mi>'; case 'pi': return '<mi mathvariant="normal">π</mi>';
+    case 'neg': return k(`<mrow><mo form="prefix">−</mo>${mathml(n.a, 2)}</mrow>`);
+    case '+': case '-': return k(`<mrow>${mathml(n.a, 1)}<mo form="infix">${n.o === '-' ? '−' : '+'}</mo>${mathml(n.b, 2)}</mrow>`);
+    case '*': { const f = m => m.o === 'fn' && m.n !== 'wurzel' || m.o === '^' && f(m.a) || m.o === '*' && f(m.a); return k(`<mrow>${mathml(n.a, 2)}${n.p ? '<mo>·</mo>' : f(n.b) || f(n.a) ? '<mspace width="0.17em"></mspace>' : ''}${mathml(n.b, 2)}</mrow>`); }
+    case '/': return k(`<mfrac><mrow>${mathml(n.a)}</mrow><mrow>${mathml(n.b)}</mrow></mfrac>`);
+    case '^': if (n.a.o === 'fn' && n.a.n !== 'wurzel') return `<mrow><msup><mi>${n.a.n}</mi><mrow>${mathml(n.b)}</mrow></msup><mo>(</mo>${mathml(n.a.a)}<mo>)</mo></mrow>`;
+      return k(`<msup>${mathml(n.a, 5)}<mrow>${mathml(n.b)}</mrow></msup>`);
+    case 'fn': return n.n === 'wurzel' ? `<msqrt><mrow>${mathml(n.a)}</mrow></msqrt>` : `<mrow><mi>${n.n}</mi><mo>(</mo>${mathml(n.a)}<mo>)</mo></mrow>`;
+  }
+}
+/* $...$ im Text wird zur Formel. Links von = darf ein Name stehen: f(x), f'(x), u, v'(x) … */
+function formel(t) {
+  const teile = t.split('='), name = s => { const m = /^([fuvgh])('*)(\(x\))?$/.exec(s.trim()); return m && `<mrow><mi>${m[1]}</mi>${m[2] ? `<mo lspace="0" rspace="0">${'′'.repeat(m[2].length)}</mo>` : ''}${m[3] ? '<mo>(</mo><mi>x</mi><mo>)</mo>' : ''}</mrow>`; };
+  return `<math>${teile.map(s => name(s) || mathml(lies(s))).join('<mo>=</mo>')}</math>`;
+}
+const satz = t => t.split('$').map((s, i) => i % 2 ? formel(s) : s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+
+/* ---------- Bausteine für Aufgaben: Brüche und Terme als Text ---------- */
+const ggt = (a, b) => b ? ggt(b, a % b) : Math.abs(a);
+const R = (p, q = 1) => { if (Array.isArray(p)) return p; const g = ggt(p, q) * Math.sign(q); return [p / g, q / g]; };
+const mal = (...l) => l.map(v => R(v)).reduce((a, b) => R(a[0] * b[0], a[1] * b[1])), plus = (a, b) => (a = R(a), b = R(b), R(a[0] * b[1] + b[0] * a[1], a[1] * b[1]));
+const zahl = r => { const [p, q] = R(r); return q === 1 ? String(p) : `${p < 0 ? '-' : ''}(${Math.abs(p)}/${q})`; };
+/* Faktor r vor einem Term; t('') ist die Zahl selbst */
+const T = (r, s = '') => { r = R(r); return !r[0] ? '' : !s ? zahl(r) : r[0] === 1 && r[1] === 1 ? s : r[0] === -1 && r[1] === 1 ? '-' + s : zahl(r) + s; };
+const S = (...l) => l.filter(Boolean).reduce((a, b) => a + (b[0] === '-' ? '' : '+') + b, '').replace(/^\+/, '') || '0';
+const pot = (b, e) => { e = R(e); return !e[0] ? '' : e[0] === 1 && e[1] === 1 ? b : `${b}^(${e[1] === 1 ? e[0] : `${e[0]}/${e[1]}`})`; };
+const poly = l => S(...l.map(([r, e]) => T(r, pot('x', e)))), dpoly = l => poly(l.filter(([, e]) => R(e)[0]).map(([r, e]) => [mal(r, e), plus(e, -1)]));
+const lin = (a, b) => poly([[a, 1], [b, 0]]);
+const kl = s => /^-|[+-]/.test(s.replace(/\([^()]*\)/g, '').replace(/\([^()]*\)/g, '')) ? `(${s})` : s;
+
+const STANDARD = {
+  potenz: 'Potenzregel: Der Exponent kommt als Faktor nach vorne und wird danach um 1 kleiner. Aus $x^3$ wird $3x^2$.',
+  summe: 'Leite jeden Summanden einzeln ab. Konstante Faktoren bleiben stehen, eine Zahl ohne $x$ fällt weg.',
+  produkt: 'Hier werden zwei Terme mit $x$ multipliziert: Du brauchst die Produktregel, also $u\'$ mal $v$ plus $u$ mal $v\'$.',
+  kette: 'Hier steckt eine Funktion in einer anderen: Du brauchst die Kettenregel, also äußere Ableitung mal innere Ableitung.'
+};
+function produktTipps(u, v, du, dv, extra) {
+  return [STANDARD.produkt, `Setze $u=${u}$ und $v=${v}$.` + (extra ? ' ' + extra : ''), `Damit ist $u'=${du}$ und $v'=${dv}$.`];
+}
+
+const INNEN = 'Die innere Ableitung fehlt noch. Leite auch die Klammer ab und multipliziere damit.', UV = 'So geht es bei Produkten leider nicht: $u\'$ mal $v\'$ ist nicht die Ableitung. Nimm die Produktregel.';
+const INNEN_P = 'Die Produktregel ist richtig angewendet. Es fehlt aber eine innere Ableitung.';
+const innen = was => INNEN.replace('die Klammer', was), VERWIRRT = 'Lass dich von der Schreibweise nicht verwirren: $x^4·2$ ist dasselbe wie $2x^4$, und $(3x)/5$ ist dasselbe wie $(3/5)x$. ';
+
+/* ---------- Schreibweisen: Stufe 3 schreibt Faktoren absichtlich ungewohnt ---------- */
+const vz = r => r[0] < 0 ? '-' : '';
+/* Faktor r vor (oder hinter) einem Term: 3/5 mal x wird auf Stufe 3 zu (3x)/5, 2x^4 manchmal zu x^4·2 */
+function W(z, s, r, t) {
+  r = R(r); const p = Math.abs(r[0]);
+  if (s < 3 || !t || !r[0]) return T(r, t);
+  if (r[1] > 1) return `${vz(r)}((${p > 1 && /^\d/.test(t) ? `${p}·${t}` : T(p, t)})/${r[1]})`;
+  return p > 1 && z.bis(1) ? `${vz(r)}${t}·${p}` : T(r, t);
+}
+const B = (r, nenner) => { r = R(r); return r[0] ? `${vz(r)}(${Math.abs(r[0])}/(${r[1] === 1 ? '' : r[1]}${nenner}))` : ''; };
+/* innen (Klammer, Exponent, Wurzel) nur Brüche ungewohnt schreiben */
+const X = (z, s, r, t) => R(r)[1] > 1 ? W(z, s, r, t) : T(r, t);
+/* erster Faktor eines Produkts: -2x^3 braucht keine Klammer, x-1 schon; Faktor 1 weglassen */
+const kl1 = s => s[0] === '-' && kl(s.slice(1)) === s.slice(1) ? s : kl(s), mit = (d, t) => d === '1' ? t : d === '-1' ? '-' + t : `${d}·${t}`;
+const linW = (z, s, a, b) => s < 3 ? lin(a, b) : R(b)[0] > 0 ? S(zahl(b), X(z, 3, a, 'x')) : S(X(z, 3, a, 'x'), T(b));
+const echterBruch = (z, n = 5) => { let r; do r = R(z.nn(n), z.von(2, 5)); while (r[1] === 1); return r; };
+const malP = (a, b) => { const m = new Map(); for (const [r, e] of a) for (const [q, f] of b) m.set(e + f, plus(m.get(e + f) || 0, mal(r, q))); return [...m].sort((x, y) => y[0] - x[0]).map(([e, r]) => [r, e]); };
+
+/* ---------- Summen: nur Potenz-, Faktor- und Summenregel ----------
+   Summand { r, t | n, p, dr, dt | dn, dp }: Faktor, Term oder Nenner, Potenzform; d… für die Ableitung */
+const SUMMAND = {
+  pot: (r, e) => ({ r, t: pot('x', e), dr: mal(r, e), dt: pot('x', e - 1), e }),
+  exp: r => ({ r, t: 'e^x', dr: r, dt: 'e^x', art: 'exp' }), sin: r => ({ r, t: 'sin(x)', dr: r, dt: 'cos(x)' }), cos: r => ({ r, t: 'cos(x)', dr: mal(r, -1), dt: 'sin(x)', art: 'cos' }),
+  wurzel: r => ({ r, t: 'wurzel(x)', p: 'x^(1/2)', dr: mal(r, R(1, 2)), dn: 'wurzel(x)', dp: 'x^(-1/2)' }), ln: r => ({ r, t: 'ln(x)', dr: r, dn: 'x' }),
+  bruch: (r, n) => ({ r, n: pot('x', n), p: pot('x', -n), dr: mal(r, -n), dn: pot('x', n + 1), dp: pot('x', -n - 1), art: 'bruch', k: n })
+};
+function summe(z, s, sorte) {
+  const f = i => s === 1 ? z.nn(6) : i < s - 1 ? echterBruch(z) : z.nn(7), l = [];
+  if (sorte === 'ganz') { const e = z.verschieden(s === 1 ? 2 : 3, 1, s === 1 ? 4 : 5).sort((a, b) => b - a); if (e[0] === 1) e[0] = 2; e.forEach((e, i) => l.push(SUMMAND.pot(f(i), e))); if (z.bis(3)) l.push(SUMMAND.pot(z.nn(9), 0)); }
+  else {
+    if (sorte === 'trig') { const t = z.bis(2); if (t) l.push(SUMMAND.sin(f(0))); if (t !== 1) l.push(SUMMAND.cos(f(l.length))); }
+    else if (sorte === 'bruch') l.push(SUMMAND.bruch(f(0), z.von(1, 3))); else l.push(SUMMAND[sorte](f(0)));
+    if (l.length < 2 || s > 1) z.verschieden(s === 1 ? 1 : 2, 1, 4).sort((a, b) => b - a).forEach(e => l.push(SUMMAND.pot(f(l.length), e)));
+    if (sorte === 'exp' && z.bis(1)) l.push(SUMMAND.pot(z.nn(8), 0));
+  }
+  const glied = (t, s) => t.n ? B(t.r, t.n) : W(z, s, t.r, t.t), dglied = t => t.dn ? B(t.dr, t.dn) : T(t.dr, t.dt), d = (o = () => 0) => S(...l.map(t => { const a = o(t); return a ? T(...a) : dglied(t); }));
+  let texte = l.map(t => glied(t, s)); const ordnung = S(...l.map(t => glied(t, 1))), erster = texte[0], f0 = l[0];
+  if (s > 1) { const alt = texte; do texte = alt.map(t => [z.von(0, 999), t]).sort((a, b) => a[0] - b[0]).map(a => a[1]); while (texte[0] === erster); }
+  const potenz = l.some(t => t.p) ? S(...l.map(t => T(t.r, t.p || t.t))) : '', art = { ganz: STANDARD.potenz, exp: 'Die e-Funktion ist etwas Besonderes: $e^x$ bleibt beim Ableiten $e^x$.', trig: 'Aus $sin(x)$ wird $cos(x)$, und aus $cos(x)$ wird $-sin(x)$.', bruch: `Schreibe den Bruch als Potenz mit negativem Exponenten: $f(x)=${potenz}$.`, wurzel: 'Schreibe die Wurzel als Potenz: $wurzel(x)=x^(1/2)$. Dann gilt die Potenzregel.', ln: 'Die Ableitung von $ln(x)$ ist $1/x$.' }[sorte];
+  const fehler = [];
+  if (l.some(t => t.e > 1)) fehler.push([d(t => t.e && [t.r, t.dt]), 'Die Exponenten sind richtig verkleinert. Sie müssen aber auch als Faktor nach vorne.'], [d(t => t.e && [t.dr, t.t]), 'Die Faktoren stimmen. Die Exponenten müssen aber noch um 1 kleiner werden.']);
+  if (sorte === 'exp') fehler.push([d(t => t.art && [t.r, 'x·e^(x-1)']), 'Die Potenzregel gilt nur, wenn $x$ unten steht. Bei $e^x$ steht $x$ im Exponenten, die Ableitung ist wieder $e^x$.']);
+  if (l.some(t => t.art === 'cos')) fehler.push([d(t => t.art && [t.r, 'sin(x)']), 'Achte auf das Vorzeichen: Aus $cos(x)$ wird $-sin(x)$.']);
+  if (sorte === 'bruch') fehler.push([d(t => t.art && [t.dr, pot('x', 1 - t.k)]), 'Achtung beim Exponenten: 1 weniger als eine negative Zahl macht den Betrag größer. Aus $x^(-2)$ wird $x^(-3)$.'], [d(t => t.art && [mal(t.dr, -1), t.dp]), 'Beim Bruch stimmt das Vorzeichen nicht: Der negative Exponent kommt als Faktor nach vorne.']);
+  return { f: S(...texte), regeln: [...(sorte === 'exp' ? ['Ableitung von e^x'] : sorte === 'trig' ? ['Ableitung von Sinus und Kosinus'] : sorte === 'ln' ? ['Ableitung von ln(x)'] : []), 'Potenzregel', 'Faktorregel', 'Summenregel'],
+    tipps: [STANDARD.summe, (s === 3 ? VERWIRRT : '') + art, `Der Summand $${erster}$ wird zu $${dglied(f0)}$.`], weg: [...(s > 1 ? [`f(x)=${ordnung}`] : []), ...(potenz ? [`f(x)=${potenz}`, `f'(x)=${S(...l.map(t => T(t.dr, t.dp || t.dt)))}`] : [])], loesung: d(), fehler };
+}
+
+/* ---------- Produkte und Quotienten ---------- */
+function produkt(z, s, [u, du, du0], [v, dv, dv0], loesung, extra = '') {
+  /* du0/dv0: Ableitung ohne innere Ableitung, für den Hinweis */
+  if (s === 3 && z.bis(1)) [u, du, du0, v, dv, dv0] = [v, dv, dv0, u, du, du0];
+  const regel = (a, b) => `${kl1(a)}·${kl(v)}+${kl(u)}·${kl(b)}`, kette = [du0 && 'u', dv0 && 'v'].filter(Boolean);
+  return { f: `${kl1(u)}·${kl(v)}`, regeln: ['Produktregel', ...(kette.length ? ['Kettenregel'] : [])],
+    tipps: produktTipps(u, v, du, dv, kette.length ? `Für $${kette[0]}$ brauchst du die Kettenregel.` : extra), weg: [`f'(x)=${regel(du, dv)}`], loesung,
+    fehler: [[`${kl(du)}·${kl(dv)}`, UV], ...(kette.length ? [[regel(du0 || du, dv0 || dv), INNEN_P]] : [])] };
+}
+function quotient(u, v, du, dv, loesung) {
+  const o = `${kl(du)}·(${v})`, w = `(${u})·${kl(dv)}`, q = `((${v})^2)`;
+  return { f: `(${u})/(${v})`, regeln: ['Quotientenregel', 'oder Produkt- und Kettenregel'],
+    tipps: ['Zwei Wege sind möglich: die Quotientenregel, oder du schreibst den Bruch als Produkt mit dem Exponenten $-1$ und nimmst Produkt- und Kettenregel.', `Für beide Wege ist der Zähler $u=${u}$ und der Nenner $v=${v}$.`, `Es ist $u'=${du}$ und $v'=${dv}$. Quotientenregel: $u'$ mal $v$ minus $u$ mal $v'$, alles geteilt durch $v$ im Quadrat.`],
+    weg: [`f'(x)=(${o}-${w})/${q}`], weg2: [`f(x)=(${u})·(${v})^(-1)`, `f'(x)=${kl(du)}·(${v})^(-1)+(${u})·(-1)·(${v})^(-2)${dv === '1' ? '' : '·' + kl(dv)}`], loesung,
+    fehler: [[`(${du})/(${dv})`, 'Zähler und Nenner einzeln abzuleiten ist leider nicht erlaubt. Nimm die Quotientenregel oder schreibe den Bruch als Produkt.'], [`(${w}-${o})/${q}`, 'Die Reihenfolge im Zähler ist vertauscht: Zuerst kommt $u\'$ mal $v$, dann minus $u$ mal $v\'$.'], [`(${o}-${w})/(${v})`, 'Der Zähler stimmt. Der Nenner muss noch quadriert werden.'], [`(${o}+${w})/${q}`, 'Im Zähler steht bei der Quotientenregel ein Minus.']] };
+}
+function quotientP(a, b, zaehler) { const v = poly(b); return quotient(poly(a), v, dpoly(a), dpoly(b), /^-\d+$/.test(zaehler) ? `-(${zaehler.slice(1)}/((${v})^2))` : `(${zaehler})/((${v})^2)`); }
+/* Kettenregel: f, innere Funktion, innere Ableitung, äußere Ableitung (ohne innere), Lösung */
+function kette(f, i, di, aussen, loesung, { tipp, was = 'die Klammer', weg = [], regeln = ['Kettenregel'] }) {
+  return { f, regeln, tipps: [STANDARD.kette, `Die innere Funktion ist $${i}$. ${tipp}`, `Die innere Ableitung ist $${di}$.`], weg: [...weg, `f'(x)=${kl1(aussen)}·${kl(di)}`], loesung, fehler: di === '1' ? [] : [[aussen, innen(was)]] };
+}
+
+/* ---------- Aufgabentypen ----------
+   { art, r: nötige Regeln (k Kette, p Produkt, q Quotient, '' keine davon), s: Schwierigkeiten, e: nur erhöhtes Niveau, neu(z, s) }
+   neu() gibt { f, regeln, tipps, weg: [Schritte], loesung, fehler: [[Term, Hinweis]] } */
+const ARTEN = { ganz: 'Ganzrational', bruch: 'Gebrochenrational', exp: 'Exponential', trig: 'Sinus und Kosinus', wurzel: 'Wurzel und Logarithmus' };
+const REGELN = { k: 'Kettenregel', p: 'Produktregel', q: 'Quotientenregel' };
+const sc = z => z.bis(1) ? ['sin', 'cos', 1] : ['cos', 'sin', -1];
+const TYPEN = [
+  ...['ganz', 'bruch', 'exp', 'trig', 'wurzel'].map(art => ({ art, r: '', s: [1, 2, 3], neu: (z, s) => summe(z, s, art) })),
+  { art: 'wurzel', r: '', s: [1, 2, 3], e: 1, neu: (z, s) => summe(z, s, 'ln') },
+  { art: 'ganz', r: '', s: [3], neu(z) {
+    const a = z.nn(6), n = z.von(2, 3), k = z.nn(3), l = [[k, n + 1], [k * a, n]];
+    return { f: `${T(k, pot('x', n))}(${linW(z, 3, 1, a)})`, regeln: ['Ausmultiplizieren', 'Potenzregel'], tipps: ['Am schnellsten geht es, wenn du zuerst ausmultiplizierst. Dann brauchst du keine Produktregel.', `Ausmultipliziert ist $f(x)=${poly(l)}$.`, STANDARD.potenz], weg: [`f(x)=${poly(l)}`], loesung: dpoly(l), fehler: [[poly([[k * n, n - 1]]), 'So geht es bei Produkten leider nicht. Multipliziere zuerst aus.']] };
+  } },
+  { art: 'bruch', r: '', s: [2, 3], neu(z, s) {
+    const n = z.von(1, 2), k = z.aus([1, 1, 2, 3]), l = [[k, 2], [z.nn(6), 1], [z.nn(8), 0]], g = l.map(([r, e]) => [r, e - n]);
+    return { f: `(${s === 3 ? poly([l[1], l[2], l[0]]) : poly(l)})/(${pot('x', n)})`, regeln: ['Bruch aufteilen', 'Potenzregel'], tipps: ['Im Nenner steht nur eine Potenz von $x$. Teile jeden Summanden im Zähler einzeln durch den Nenner.', `Es ist $f(x)=${poly(g)}$.`, STANDARD.potenz], weg: [`f(x)=${poly(g)}`], loesung: dpoly(g),
+      fehler: [[`(${dpoly(l)})/(${T(n, pot('x', n - 1))})`, 'Zähler und Nenner einzeln abzuleiten ist leider nicht erlaubt. Teile den Bruch zuerst auf.']] };
+  } },
+  { art: 'bruch', r: '', s: [3], neu(z) {
+    const p = z.nn(6), k = z.aus([1, 1, 2, 3]), l = [[k, 3], [-k * p * p, 1]], g = [[k, 2], [k * p, 1]];
+    return { f: `(${poly(l)})/(${lin(1, -p)})`, regeln: ['Kürzen (hebbare Lücke)', 'Potenzregel'], tipps: ['Bevor du ableitest: Lässt sich der Bruch kürzen? Klammere im Zähler aus und denke an die dritte binomische Formel.', `Der Zähler ist $${T(k, 'x')}(${lin(1, p)})(${lin(1, -p)})$.`, `Für $x$ ungleich $${p}$ ist also $f(x)=${poly(g)}$. Bei $${p}$ hat $f$ eine hebbare Lücke.`],
+      weg: [`f(x)=(${T(k, 'x')}(${lin(1, p)})(${lin(1, -p)}))/(${lin(1, -p)})=${poly(g)}`], loesung: dpoly(g), zusatz: `Das gilt für $x$ ungleich $${p}$, dort hat $f$ eine hebbare Lücke.`, fehler: [[dpoly(l), 'Zähler und Nenner einzeln abzuleiten ist leider nicht erlaubt. Kürze zuerst.']] };
+  } },
+
+  /* Kettenregel */
+  { art: 'ganz', r: 'k', s: [1, 2, 3], neu(z, s) {
+    const a = s === 1 ? z.von(2, 5) : s === 3 && z.bis(1) ? R(1, z.von(2, 4)) : z.aus([2, 3, 4, 5, -1, -2, -3]), n = s === 1 ? z.von(2, 4) : z.von(3, 5), k = s === 1 ? 1 : z.aus([1, 2, -1, 3, R(1, n)]), i = linW(z, s, a, z.nn(7)), P = e => pot(`(${i})`, e);
+    return kette(W(z, s, k, P(n)), i, zahl(a), T(mal(k, n), P(n - 1)), T(mal(k, n, a), P(n - 1)), { tipp: `Außen steht eine Potenz mit dem Exponenten ${n}. Die Klammer bleibt beim äußeren Ableiten unverändert.` });
+  } },
+  { art: 'ganz', r: 'k', s: [2, 3], e: 1, neu(z, s) {
+    const n = z.von(3, 5), a = z.aus([1, 1, 2, 3]), b = z.nn(6), um = s === 3 && b > 0, c = um ? -a : a, i = um ? S(zahl(b), T(c, 'x^(2)')) : poly([[a, 2], [b, 0]]), P = e => pot(`(${i})`, e);
+    return kette(P(n), i, T(2 * c, 'x'), T(n, P(n - 1)), T(2 * c * n, `x${P(n - 1)}`), { tipp: 'Sie ist nicht linear.' });
+  } },
+  { art: 'bruch', r: 'k', s: [1, 2, 3], neu(z, s) {
+    const a = s === 3 ? z.aus([2, 3, 4, -1, -2, -3]) : z.von(2, 5), n = s === 1 ? 1 : z.von(1, s), k = s === 1 ? z.von(1, 5) : z.nn(5), i = linW(z, s, a, z.nn(6)), P = e => pot(`(${i})`, e);
+    return kette(B(k, P(n)), i, String(a), T(-k * n, P(-n - 1)), B(-k * n * a, P(n + 1)), { tipp: `Schreibe den Bruch als Potenz: $f(x)=${T(k, P(-n))}$.`, weg: [`f(x)=${T(k, P(-n))}`] });
+  } },
+  { art: 'exp', r: 'k', s: [1, 2, 3], neu(z, s) {
+    const k = s === 1 ? z.aus([2, 3, 4, 5, -1, -2]) : s === 2 ? z.aus([2, 3, -1, -2, -3, R(1, 2), R(-1, 2)]) : z.aus([R(1, 2), R(-1, 3), R(2, 3), -2, 3]), c = s === 1 ? 0 : z.nn(4), b = s === 1 ? 0 : z.nn(5), a = s === 1 ? z.aus([1, 1, 2, 3, -2]) : s === 2 ? z.nn(6) : echterBruch(z), h = linW(z, s, k, c), E = `e^(${h})`, vorn = s === 3 && z.bis(1);
+    const f = vorn ? S(T(b, 'x'), W(z, s, a, E)) : S(W(z, s, a, E), T(b, 'x'));
+    return { f, regeln: b ? ['Kettenregel', 'Summenregel'] : ['Kettenregel'], tipps: [STANDARD.kette, `Die innere Funktion ist der Exponent $${h}$.`, `Die e-Funktion bleibt samt Exponent stehen und wird mit der inneren Ableitung $${zahl(k)}$ multipliziert.`], weg: [`f'(x)=${S(`${T(a, E)}·${kl(zahl(k))}`, b ? zahl(b) : '')}`], loesung: S(T(mal(a, k), E), b ? zahl(b) : ''), fehler: [[S(T(a, E), b ? zahl(b) : ''), innen('den Exponenten')]] };
+  } },
+  { art: 'exp', r: 'k', s: [2, 3], e: 1, neu(z, s) {
+    const b = z.aus([2, 3, 5, 10]); let a; do a = s === 2 ? z.nn(5) : echterBruch(z); while (a === b || a === -b);
+    const m = t => T(a, a === 1 || a === -1 || Array.isArray(a) ? t : '·' + t);
+    return { f: s === 3 ? W(z, 3, a, `${b}^x`) : m(`${b}^x`), regeln: ['Kettenregel'], tipps: ['Schreibe die Potenz mit der Basis $e$.', `Es ist $${b}^x=e^(ln(${b})·x)$.`, `Die innere Ableitung ist $ln(${b})$.`], weg: [`f(x)=${T(a, `e^(ln(${b})·x)`)}`], loesung: m(`ln(${b})·${b}^x`), fehler: [[T(a, `x·${b}^(x-1)`), 'Die Potenzregel gilt nur, wenn $x$ unten steht. Hier steht $x$ im Exponenten.']] };
+  } },
+  { art: 'exp', r: 'k', s: [2, 3], e: 1, neu(z, s) {
+    const k = s === 2 ? z.aus([1, -1, 2, -2, 3]) : z.aus([R(1, 2), R(-1, 2), R(1, 4), R(-1, 4)]), a = z.aus([1, 1, 2, 3, -2]), b = s === 3 ? z.nn(4) : 0, h = S(b > 0 ? zahl(b) : '', X(z, s, k, 'x^2'), b < 0 ? zahl(b) : ''), E = `e^(${h})`;
+    return kette(W(z, s, a, E), h, T(mal(2, k), 'x'), T(a, E), T(mal(2, k, a), `x·${E}`), { tipp: 'Sie steht im Exponenten.', was: 'den Exponenten' });
+  } },
+  { art: 'trig', r: 'k', s: [1, 2, 3], neu(z, s) {
+    const [ks, kz] = z.aus(s === 1 ? [['2', 2], ['3', 3], ['4', 4], ['5', 5]] : s === 2 ? [['2', 2], ['3', 3], ['(1/2)', R(1, 2)], ['(1/3)', R(1, 3)], ['pi', 0], ['2pi', 0]] : [['(1/2)', R(1, 2)], ['(1/3)', R(1, 3)], ['(2/3)', R(2, 3)], ['-2', -2], ['pi', 0]]), c = kz && s > 1 ? z.nn(3) : 0, a = s === 1 ? z.aus([1, 1, 2, 3, -1]) : s === 2 ? z.nn(6) : echterBruch(z), [F, G, w] = sc(z), i = kz ? linW(z, s, kz, c) : `${ks}x`, d = s === 1 ? 0 : z.nn(6), g = `${G}(${i})`;
+    const aus = v => kz ? T(mal(a, v, kz), g) : T(mal(a, v, ks === '2pi' ? 2 : 1), `pi·${g}`), D = d ? zahl(d) : '', f0 = W(z, s, a, `${F}(${i})`);
+    return { f: s === 3 ? S(D, f0) : S(f0, D), regeln: ['Kettenregel'], tipps: [STANDARD.kette, `Die innere Funktion ist $${i}$, ihre Ableitung ist $${ks}$.`, w > 0 ? 'Außen: Aus Sinus wird Kosinus.' : 'Außen: Aus Kosinus wird minus Sinus.'], weg: [`f'(x)=${T(mal(a, w), g)}·${kl(ks)}`], loesung: aus(w), fehler: [[T(mal(a, w), g), INNEN], ...(w > 0 ? [] : [[aus(1), 'Achte auf das Vorzeichen: Aus Kosinus wird minus Sinus.']])] };
+  } },
+  { art: 'trig', r: 'k', s: [2, 3], e: 1, neu(z, s) {
+    const [F, G, w] = sc(z), b = z.nn(4), k = s === 3 ? z.aus([2, 3, -1]) : 1, a = z.aus([1, 2, 3, -1]), i = poly([[k, 2], [b, 0]]);
+    return kette(W(z, s, a, `${F}(${i})`), i, T(2 * k, 'x'), T(a * w, `${G}(${i})`), T(2 * k * a * w, `x·${G}(${i})`), { tipp: w > 0 ? 'Außen wird aus Sinus Kosinus.' : 'Außen wird aus Kosinus minus Sinus.' });
+  } },
+  { art: 'trig', r: 'k', s: [3], e: 1, neu(z) {
+    const [F, G, w] = sc(z), n = z.von(2, 3), v = n === 2 ? `${F}(x)` : `(${F}(x))^2`;
+    return kette(`(${F}(x))^${n}`, `${F}(x)`, T(w, `${G}(x)`), T(n, v), T(n * w, `${v}·${G}(x)`), { tipp: `Gemeint ist $${F}(x)$ hoch ${n}, außen steht also die Potenz.`, was: 'das Innere' });
+  } },
+  { art: 'wurzel', r: 'k', s: [1, 2, 3], neu(z, s) {
+    const a = s === 1 ? z.von(2, 6) : z.aus([2, 3, 4, 5, 6, -1, -2]), k = s === 1 ? 1 : s === 2 ? z.aus([1, 2, 4, -2]) : echterBruch(z), i = linW(z, s, a, z.von(1, 9)), h = R(k, 1), halb = mal(h, R(1, 2));
+    return kette(W(z, s, k, `wurzel(${i})`), i, String(a), T(halb, `(${i})^(-1/2)`), B(mal(halb, a), `wurzel(${i})`), { tipp: `Es ist $f(x)=${T(k, `(${i})^(1/2)`)}$.`, was: 'den Term unter der Wurzel', regeln: ['Kettenregel', 'Potenzregel'] });
+  } },
+  { art: 'wurzel', r: 'k', s: [1, 2, 3], e: 1, neu(z, s) {
+    const a = z.von(2, 5), k = s === 1 ? 1 : s === 2 ? z.nn(4) : echterBruch(z), i = linW(z, s, a, z.nn(7));
+    return kette(W(z, s, k, `ln(${i})`), i, String(a), B(k, `(${i})`), B(mal(k, a), `(${i})`), { tipp: 'Außen wird aus dem Logarithmus 1 geteilt durch das Innere.' });
+  } },
+  { art: 'wurzel', r: 'k', s: [3], e: 1, neu(z) {
+    const i = poly([[1, 2], [z.von(1, 9), 0]]), t = z.bis(1);
+    return t ? kette(`ln(${i})`, i, '2x', `(1/(${i}))`, `(2x)/(${i})`, { tipp: 'Außen wird aus dem Logarithmus 1 geteilt durch das Innere.', was: 'das Innere' }) : kette(`wurzel(${i})`, i, '2x', `(1/(2wurzel(${i})))`, `x/wurzel(${i})`, { tipp: 'Außen wird aus der Wurzel 1 geteilt durch zweimal die Wurzel.', was: 'das Innere' });
+  } },
+
+  /* Produktregel */
+  { art: 'ganz', r: 'p', s: [1, 2, 3], neu(z, s) {
+    const a = s === 1 ? [[z.von(1, 3), z.von(1, 2)]] : s === 2 ? [[z.von(1, 4), 1], [z.nn(6), 0]] : [[z.nn(3), 2], [z.nn(5), 1]], b = s === 1 ? [[z.von(1, 3), 1], [z.nn(6), 0]] : s === 2 ? [[z.von(1, 3), 2], [z.nn(6), 0]] : [[z.nn(3), 3], [z.nn(7), 0]], zeig = l => poly(s === 3 ? [...l].reverse() : l);
+    return produkt(z, s, [zeig(a), dpoly(a)], [zeig(b), dpoly(b)], dpoly(malP(a, b)), 'Ausmultiplizieren geht zur Kontrolle auch.');
+  } },
+  { art: 'bruch', r: 'p', s: [1, 2, 3], neu(z, s) {
+    const n = s === 3 ? 2 : 1, a = z.nn(s + 2), b = s === 1 ? 0 : z.nn(5), l = [[z.von(1, 3), s === 1 ? 1 : 2], [z.nn(6), 0]], g = [[a, -n], [b, 0]];
+    return produkt(z, s, [S(b && s === 3 ? zahl(b) : '', B(a, pot('x', n)), b && s === 2 ? zahl(b) : ''), B(-a * n, pot('x', n + 1))], [poly(l), dpoly(l)], dpoly(malP(g, l)), 'Den Bruch leitest du als Potenz mit negativem Exponenten ab.');
+  } },
+  { art: 'exp', r: 'p', s: [1, 2, 3], neu(z, s) {
+    const n = s === 1 ? 1 : 2, a = s === 1 ? z.von(1, 5) : z.nn(3), m = s === 3 ? z.nn(5) : 0, b = z.bis(2) || s === 3 ? z.nn(5) : 0, l = [[a, n], [m, 1], [b, 0]].filter(t => t[0]);
+    return produkt(z, s, [poly(s === 3 ? [...l].reverse() : l), dpoly(l)], ['e^x', 'e^x'], `${kl(poly(malP([...l, ...l.filter(t => t[1]).map(([r, e]) => [r * e, e - 1])], [[1, 0]]))) || ''}e^x`);
+  } },
+  { art: 'trig', r: 'p', s: [1, 2, 3], neu(z, s) {
+    const [F, G, w] = sc(z), n = s === 1 ? 1 : z.von(2, 3), a = s === 1 ? z.von(1, 4) : z.nn(4), u = T(a, pot('x', n)), du = dpoly([[a, n]]);
+    return produkt(z, s, [u, du], [`${F}(x)`, T(w, `${G}(x)`)], S(mit(du, `${F}(x)`), T(a * w, `${pot('x', n)}·${G}(x)`)));
+  } },
+  { art: 'trig', r: 'p', s: [3], neu(z) {
+    const [F, G, w] = sc(z);
+    return produkt(z, 3, ['e^x', 'e^x'], [`${F}(x)`, T(w, `${G}(x)`)], `e^x·(${S(`${F}(x)`, T(w, `${G}(x)`))})`);
+  } },
+  { art: 'wurzel', r: 'p', s: [1, 2, 3], neu(z, s) {
+    const a = z.von(1, 4), b = s === 1 ? 0 : z.nn(9), n = s === 3 ? 2 : 1, l = [[a, n], [b, 0]].filter(t => t[0]);
+    return produkt(z, s, [poly(l), dpoly(l)], ['wurzel(x)', '(1/(2wurzel(x)))'], b ? `(${poly([[a * (2 * n + 1), n], [b, 0]])})/(2wurzel(x))` : T(R(3 * a, 2), 'wurzel(x)'), 'Schreibe die Wurzel zum Ableiten als $x^(1/2)$.');
+  } },
+  { art: 'wurzel', r: 'p', s: [1, 2, 3], e: 1, neu(z, s) {
+    const n = z.von(1, s), a = s === 1 ? z.von(1, 3) : z.nn(4), u = T(a, pot('x', n)), du = dpoly([[a, n]]);
+    return produkt(z, s, [u, du], ['ln(x)', '(1/x)'], S(mit(du, `ln(x)`), n === 1 ? zahl(a) : T(a, pot('x', n - 1))));
+  } },
+
+  /* Produkt- und Kettenregel zusammen */
+  { art: 'ganz', r: 'kp', s: [2, 3], neu(z, s) {
+    const a = z.von(2, 3), b = z.nn(5), n = z.von(2, s + 1), m = z.von(1, 2), i = `(${lin(a, b)})`, P = e => pot(i, e);
+    return produkt(z, s, [pot('x', m), T(m, pot('x', m - 1))], [P(n), T(n * a, P(n - 1)), T(n, P(n - 1))], `${m > 1 ? 'x' : ''}${P(n - 1)}(${lin((m + n) * a, m * b)})`);
+  } },
+  { art: 'bruch', r: 'kp', s: [2, 3], neu(z, s) {
+    const a = z.von(2, 3), b = z.nn(5), m = z.von(2, s + 1), i = `(${lin(a, b)})`, P = e => pot(i, e);
+    return produkt(z, s, ['(1/x)', '-(1/x^2)'], [P(m), T(m * a, P(m - 1)), T(m, P(m - 1))], `(${P(m - 1)}(${lin((m - 1) * a, -b)}))/(x^2)`, '');
+  } },
+  { art: 'exp', r: 'kp', s: [2, 3], neu(z, s) {
+    const a = z.aus([1, 2, 3, -1, -2]), b = z.nn(6), k = s === 2 ? z.aus([2, 3, -1, -2]) : z.aus([-1, -2, -3, R(1, 2), R(-1, 2)]), E = `e^(${X(z, s, k, 'x')})`;
+    return produkt(z, s, [linW(z, s, a, b), zahl(a)], [E, T(k, E), E], `${kl(lin(mal(a, k), plus(a, mal(b, k)))) || ''}${E}`);
+  } },
+  { art: 'exp', r: 'kp', s: [3], neu(z) {
+    const k = z.aus([2, 3, -1, -2, R(1, 2), R(-1, 2)]), a = z.aus([1, 1, 2, 3]), E = `e^(${X(z, 3, k, 'x')})`;
+    return produkt(z, 3, [T(a, 'x^2'), T(2 * a, 'x')], [E, T(k, E), E], `(${poly([[mal(a, k), 2], [2 * a, 1]])})${E}`);
+  } },
+  { art: 'trig', r: 'kp', s: [2, 3], neu(z, s) {
+    const [F, G, w] = sc(z), k = z.von(2, 4), a = z.aus([1, 1, 2, 3]), n = s - 1, i = `(${k}x)`, u = T(a, pot('x', n)), du = dpoly([[a, n]]);
+    return produkt(z, s, [u, du], [F + i, T(w * k, G + i), T(w, G + i)], S(mit(du, `${F}${i}`), T(a * k * w, `${pot('x', n)}·${G}${i}`)));
+  } },
+  { art: 'trig', r: 'kp', s: [3], neu(z) {
+    const [F, G, w] = sc(z), k = z.aus([2, 3, -1, -2, R(1, 2)]), i = `(${lin(1, z.von(-2, 2))})`, E = `e^(${X(z, 3, k, 'x')})`;
+    return produkt(z, 3, [E, T(k, E), E], [F + i, T(w, G + i)], `${E}·(${S(T(k, F + i), T(w, G + i))})`);
+  } },
+  { art: 'wurzel', r: 'kp', s: [2, 3], neu(z, s) {
+    const a = z.aus(s === 2 ? [2, 4, 6] : [3, 5, -1, -2]), b = z.von(1, 9), i = lin(a, b), w = `wurzel(${i})`;
+    return produkt(z, s, ['x', '1'], [w, B(R(a, 2), w), `(1/(2${w}))`], `(${lin(3 * a, 2 * b)})/(2${w})`);
+  } },
+
+  /* Quotientenregel, nur erhöhtes Niveau */
+  { art: 'bruch', r: 'q', s: [1, 2, 3], e: 1, neu(z, s) {
+    let a, b, c, d; do { a = s === 3 ? z.nn(5) : z.von(1, 4); b = z.nn(6); c = s === 1 ? 1 : z.von(1, s); d = z.nn(6); } while (a * d === b * c);
+    return quotientP([[a, 1], [b, 0]], [[c, 1], [d, 0]], zahl(a * d - b * c));
+  } },
+  { art: 'bruch', r: 'q', s: [2, 3], e: 1, neu(z) {
+    let a, b; do { a = z.nn(6); b = z.nn(4); } while (b * b === -a);
+    return quotientP([[1, 2], [a, 0]], [[1, 1], [b, 0]], poly([[1, 2], [2 * b, 1], [-a, 0]]));
+  } },
+  { art: 'exp', r: 'q', s: [1, 2, 3], e: 1, neu(z, s) {
+    const b = s === 1 ? 0 : z.nn(4), a = s === 3 ? z.nn(5) : z.von(1, 5), v = lin(1, b);
+    return quotient(T(a, 'e^x'), v, T(a, 'e^x'), '1', `(${T(a, `(${lin(1, b - 1)})e^x`)})/((${v})^2)`);
+  } },
+  { art: 'trig', r: 'q', s: [1, 2, 3], e: 1, neu(z, s) {
+    const [F, G, w] = sc(z), n = s === 3 ? 2 : 1, a = s === 1 ? z.von(1, 5) : z.nn(4), g = T(a * w, `x·${G}(x)`);
+    return quotient(T(a, `${F}(x)`), pot('x', n), T(a * w, `${G}(x)`), dpoly([[1, n]]), `(${S(g, T(-n * a, `${F}(x)`))})/(x^${n + 1})`);
+  } },
+  { art: 'wurzel', r: 'q', s: [1, 2, 3], e: 1, neu(z, s) {
+    const n = s, a = s === 1 ? z.von(1, 5) : z.nn(4);
+    return quotient(T(a, 'ln(x)'), pot('x', n), B(a, 'x'), dpoly([[1, n]]), `(${S(zahl(a), T(-n * a, 'ln(x)'))})/(x^${n + 1})`);
+  } }
+];
+
+/* ---------- Zufall und Auswahl ---------- */
+function wuerfel(zufall = Math.random) {
+  const von = (a, b) => a + Math.floor(zufall() * (b - a + 1));
+  return { von, bis: n => von(0, n), nn: n => { const v = von(1, n); return zufall() < .5 ? -v : v; }, aus: l => l[von(0, l.length - 1)],
+    verschieden(n, a, b) { const m = new Set(); while (m.size < n) m.add(von(a, b)); return [...m]; } };
+}
+/* Gewählte Regeln, soweit sie zu Niveau und Funktionen passen */
+function wirksam({ arten, erhoeht, regeln = [] }) { return regeln.filter(r => r !== 'q' || erhoeht && arten.some(a => a !== 'ganz')); }
+/* Ohne gewählte Regel: Aufgaben ohne Ketten-, Produkt- und Quotientenregel. Sonst: Aufgaben, die nur gewählte Regeln brauchen, und mindestens eine davon. */
+function passende(wahl) { const g = wirksam(wahl); return TYPEN.filter(t => wahl.arten.includes(t.art) && t.s.includes(wahl.stufe) && (wahl.erhoeht || !t.e) && (g.length ? t.r && [...t.r].every(r => g.includes(r)) : !t.r)); }
+function neueAufgabe(wahl, letzte = '', zufall = Math.random) {
+  const z = wuerfel(zufall), l = passende(wahl), art = z.aus([...new Set(l.map(t => t.art))]), typen = l.filter(t => t.art === art); let a;
+  for (let i = 0; i < 20; i++) { a = { ...z.aus(typen).neu(z, wahl.stufe), art }; if (a.f !== letzte) break; }
+  return a;
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), ZIEL = 10;
+const lade = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mateematisch-' + k)) ?? sonst; } catch { return sonst; } }, merke = (k, v) => { try { localStorage.setItem('mateematisch-' + k, JSON.stringify(v)); } catch {} };
+let wahl = lade('wahl', { arten: ['ganz'], regeln: [], stufe: 1, erhoeht: false }), stand = lade('stand', { geloest: 0 }), aufgabe, stufeTipp, fertig, gezeigt;
+wahl.arten = wahl.arten.filter(a => ARTEN[a]); if (!wahl.arten.length) wahl.arten = ['ganz']; wahl.regeln = (wahl.regeln || []).filter(r => REGELN[r]);
+
+/* ----- Auswahl ----- */
+function knoepfe(ort, liste, an, klick) {
+  $(ort).replaceChildren(...liste.map(([wert, text]) => { const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', an(wert)); b.onclick = () => { klick(wert); merke('wahl', wahl); zeigeWahl(); neu(); }; return b; }));
+}
+function zeigeWahl() {
+  knoepfe('arten', Object.entries(ARTEN).map(([k, t]) => [k, k === 'wurzel' && !wahl.erhoeht ? 'Wurzel' : t]), a => wahl.arten.includes(a), a => { const da = wahl.arten.includes(a); if (!da) wahl.arten.push(a); else if (wahl.arten.length > 1) wahl.arten = wahl.arten.filter(b => b !== a); });
+  const g = wirksam(wahl), q = wirksam({ ...wahl, regeln: ['q'] }).length;
+  knoepfe('regeln', Object.entries(REGELN).filter(([k]) => k !== 'q' || q), k => g.includes(k), k => wahl.regeln = wahl.regeln.includes(k) ? wahl.regeln.filter(r => r !== k) : [...wahl.regeln, k]);
+  $('ohne').hidden = g.length > 0;
+  knoepfe('stufen', [[1, 'Leicht'], [2, 'Mittel'], [3, 'Schwer']], s => s === wahl.stufe, s => wahl.stufe = s);
+  knoepfe('niveaus', [[false, 'Grundlegend'], [true, 'Erhöht']], e => e === wahl.erhoeht, e => wahl.erhoeht = e);
+  $('kurz').textContent = `Auswahl: ${[...document.querySelectorAll('#wahl [aria-pressed=true]')].map(b => b.textContent).join(', ')}`;
+}
+
+if (matchMedia('(max-width:600px)').matches) $('wahl').open = false;
+matchMedia('(max-width:600px)').onchange = e => $('wahl').open = !e.matches;
+
+/* ----- Tasse und Zähler ----- */
+function zeigeStand() {
+  const n = stand.geloest, imGlas = n && n % ZIEL === 0 && fertig ? ZIEL : n % ZIEL, voll = Math.floor(n / ZIEL), t = imGlas / ZIEL, tee = $('tee');
+  tee.setAttribute('transform', `translate(120 ${(88 - 12 * t).toFixed(1)}) scale(${(imGlas ? .5 + .5 * t : 0).toFixed(2)})`);
+  $('tasse').classList.toggle('voll', imGlas === ZIEL);
+  $('stand').textContent = imGlas === ZIEL ? `Tasse ${voll} ist voll!` : (n ? `${imGlas} von ${ZIEL} Schlucken` : 'Jede richtige Lösung füllt die Tasse.') + (voll ? `, ${voll} ${voll === 1 ? 'Tasse' : 'Tassen'} voll` : '');
+}
+
+/* ----- Aufgabe ----- */
+function neu() {
+  aufgabe = neueAufgabe(wahl, aufgabe && aufgabe.f); stufeTipp = 0; fertig = gezeigt = false;
+  $('aufgabe').innerHTML = formel('f(x)=' + aufgabe.f); $('eingabe').value = ''; $('eingabe').readOnly = false; $('liste').replaceChildren(); $('hilfen').hidden = true; $('leer').hidden = false;
+  melde(''); vorschau(); knopfstand(); zeigeStand();
+}
+function knopfstand() {
+  $('tipp').hidden = fertig || gezeigt || stufeTipp >= 3; $('tipp').textContent = `Tipp ${stufeTipp + 1} von 3`; $('zeigen').hidden = gezeigt; $('pruefen').hidden = fertig;
+  $('neu').classList.toggle('wichtig', fertig); $('zeigen').textContent = fertig ? 'Lösungsweg zeigen' : 'Lösung zeigen';
+}
+function melde(html, gut) { $('meldung').hidden = !html; $('meldung').innerHTML = html; $('meldung').className = gut ? 'gut' : ''; }
+function eintrag(titel, html, art) { const li = document.createElement('li'); if (art) li.className = art; li.innerHTML = `<strong>${titel}</strong>${html}`; $('liste').append(li); $('hilfen').hidden = false; $('leer').hidden = true; if (li.scrollIntoView) li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+function tipp() { eintrag(`Tipp ${stufeTipp + 1}`, satz(aufgabe.tipps[stufeTipp])); stufeTipp++; knopfstand(); }
+function zeigen() {
+  const s = l => l.map(t => `<div class="schritt">${formel(t)}</div>`).join(''), ende = `f'(x)=${aufgabe.loesung}`;
+  eintrag('Lösungsweg', `<div>${satz(aufgabe.regeln.map(r => r.replace('e^x', '$e^x$').replace('ln(x)', '$ln(x)$')).join(', ').replace(', oder', ' oder'))}</div>${aufgabe.weg2 ? '<div class="schritt">Mit der Quotientenregel:</div>' : ''}${s([...aufgabe.weg, ende])}${aufgabe.weg2 ? '<div class="schritt">Oder als Produkt:</div>' + s([...aufgabe.weg2, ende]) : ''}${aufgabe.zusatz ? satz(aufgabe.zusatz) : ''}`, 'loesung');
+  gezeigt = true; knopfstand();
+}
+function pruefen() {
+  if (fertig) return neu();
+  const t = $('eingabe').value; let e;
+  if (mitLuecken(t).includes('□')) return melde(t.trim() ? 'Da ist noch ein Feld leer.' : 'Gib zuerst deine Ableitung ein.');
+  try { e = pruefe(t, aufgabe); } catch (f) { return melde(satz(f.message.replace(/\$/g, ''))); }
+  if (!e.richtig) return melde(e.hinweis ? satz(e.hinweis) : 'Das stimmt noch nicht. Vergleiche Schritt für Schritt oder hol dir einen Tipp.');
+  fertig = true; $('eingabe').readOnly = true; if (!gezeigt) { stand.geloest++; merke('stand', stand); }
+  melde('Richtig! ' + (gezeigt ? 'Die nächste schaffst du ohne Lösung.' : `Zum Vergleich: ${formel(`f'(x)=${aufgabe.loesung}`)}`), true); knopfstand(); zeigeStand();
+}
+
+/* ----- Eingabe ----- */
+function vorschau() {
+  const t = $('eingabe').value, kopf = formel("f'(x)=□").replace(/<mi>□<\/mi>/, '');
+  if (!t.trim()) { $('vorschau').innerHTML = kopf + '<span>Tippe deine Ableitung ein.</span>'; return; }
+  try { $('vorschau').innerHTML = formel(`f'(x)=${mitLuecken(t)}`); } catch (e) { $('vorschau').innerHTML = kopf + '<span></span>'; $('vorschau').lastChild.textContent = e.message; }
+}
+function setze(text, cursor) { const f = $('eingabe'); if (f.readOnly) return; const a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a; f.setRangeText(text, a, b, 'end'); const p = a + (cursor ?? text.length); f.focus(); f.setSelectionRange(p, p); geaendert(); }
+function geaendert() { if (!fertig) melde(''); vorschau(); }
+function taste(k) {
+  const f = $('eingabe'), a = f.selectionStart, b = f.selectionEnd, w = f.value, s = w.slice(a, b); if (f.readOnly) return;
+  if (k === 'bruch') return s ? setze(`(${s})/()`, s.length + 4) : setze('()/()', 1);
+  if (k.endsWith('()')) return s ? setze(k === '^()' || k === 'e^()' ? `${k === '^()' ? `(${s})` : 'e'}^(${k === '^()' ? '' : s})` : k.slice(0, -1) + s + ')', k === '^()' ? s.length + 4 : undefined) : setze(k, k.length - 1);
+  if (k === 'leeren') { f.value = ''; f.focus(); return geaendert(); }
+  if (k === 'weg') { /* leere Klammern samt Taste in einem Zug löschen */
+    if (a !== b) return setze(''); if (!a) return f.focus(); const m = /(?:\(\)\/|e\^|\^|sin|cos|ln|√)?\($/.exec(w.slice(0, a)), ende = w[a] === ')' ? (/^\)\/\(\)/.test(w.slice(a)) ? 4 : 1) : 0;
+    if (m && ende) f.setSelectionRange(a - m[0].length, a + ende); else f.setSelectionRange(a - (/(sin|cos|ln)$/.exec(w.slice(0, a)) || ['.'])[0].length, a); return setze('');
+  }
+  if (k === 'links' || k === 'rechts') { let p = k === 'links' ? (/\)\/\($/.test(w.slice(0, a)) ? a - 3 : a - 1) : /^\)\/\(/.test(w.slice(b)) ? b + 3 : b + 1; p = Math.max(0, Math.min(w.length, p)); f.focus(); return f.setSelectionRange(p, p); }
+  setze(k);
+}
+const M = s => `<math>${s}</math>`, Q = '<mi mathvariant="normal">□</mi>';
+const TASTEN = [['7'], ['8'], ['9'], ['('], [')'], ['x', formel('x')], ['bruch', M(`<mfrac>${Q}${Q}</mfrac>`), 'Bruch', 1], ['^()', M(`<msup><mi>x</mi>${Q}</msup>`), 'Hochzahl', 1],
+  ['4'], ['5'], ['6'], ['+'], ['-', '−', 'minus'], ['e', formel('e')], ['e^()', M(`<msup><mi mathvariant="normal">e</mi>${Q}</msup>`), 'e hoch', 1], ['√()', M(`<msqrt>${Q}</msqrt>`), 'Wurzel', 1],
+  ['1'], ['2'], ['3'], ['·', '·', 'mal'], ['²', M('<msup><mi>x</mi><mn>2</mn></msup>'), 'hoch 2'], ['π', formel('pi'), 'Pi'], ['sin()', 'sin', 'Sinus', 1], ['cos()', 'cos', 'Kosinus', 1],
+  ['0'], [','], ['leeren', 'C', 'alles löschen'], ['links', '◀', 'Cursor nach links'], ['rechts', '▶', 'Cursor nach rechts'], ['ln()', 'ln', 'Logarithmus', 1], ['weg', '⌫', 'löschen', 2]];
+$('tasten').append(...TASTEN.map(([k, bild, name, art]) => { const b = document.createElement('button'); b.innerHTML = bild || k; if (name) b.setAttribute('aria-label', name); b.className = art === 1 ? 'f' : art === 2 ? 'breit' : ''; b.dataset.k = k; b.onpointerdown = e => e.preventDefault(); b.onclick = () => taste(k); return b; }));
+
+$('eingabe').oninput = geaendert; $('eingabe').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pruefen(); } };
+$('pruefen').onclick = pruefen; $('tipp').onclick = tipp; $('zeigen').onclick = zeigen; $('neu').onclick = () => { neu(); $('eingabe').focus({ preventScroll: true }); };
+const wurzel = document.documentElement; function thema() { const d = wurzel.classList.contains('dunkel'); $('thema').setAttribute('aria-checked', d); $('thema').title = `Oberfläche auf ${d ? 'hell' : 'dunkel'} umschalten`; }
+$('thema').onclick = () => { const d = wurzel.classList.toggle('dunkel'); thema(); try { localStorage.setItem('mateematisch-thema', d ? 'dunkel' : 'hell'); } catch {} };
+thema(); zeigeWahl(); neu();
+</script>
+</body>
+</html>

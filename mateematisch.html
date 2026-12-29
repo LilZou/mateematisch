@@ -49,7 +49,7 @@ main { display:grid; gap:16px; margin-top:10px; grid-template-areas:"wahl" "bret
 #teilen { display:block; font-size:16px; padding:4px 12px; } .trenner { border-top:2px solid var(--linie); margin:10px 0 0; padding:16px 0 10px; }
 #qr { margin:auto; width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; background:var(--grund); color:var(--text); border:4px solid var(--rand); border-radius:6px; padding:16px 18px; } #qr::backdrop { background:rgba(10,16,11,.6); } #qr h2 { font-size:22px; }
 #qrbild { display:block; width:min(100%,62dvh); margin:12px auto; border-radius:6px; image-rendering:pixelated; } #qrlink { width:100%; font:15px ui-monospace,Menlo,Consolas,monospace; color:var(--text); background:var(--feld); border:2px solid var(--rand); border-radius:12px; padding:9px 12px; margin-bottom:10px; }
-footer { margin-top:22px; color:var(--leise); font-size:15px; } footer a { color:inherit; margin-right:14px; }
+footer { margin-top:22px; color:var(--leise); font-size:15px; display:flex; flex-wrap:wrap; gap:4px 18px; } footer a { color:inherit; }
 @media (max-width:600px) { #kurz { display:list-item; font-weight:600; padding:8px 4px; cursor:pointer; } #wahl[open] #kurz { margin-bottom:6px; } main { gap:8px; } body { padding:8px 10px 16px; } header { gap:8px; flex-wrap:wrap; } header #modus { order:3; flex:1 0 100%; } #modus button { flex:1; } #tasse { width:74px; height:71px; } h1 { font-size:23px; } header p { font-size:15px; } #brett { padding:8px 8px 10px; } #aufgabe { font-size:21px; } #vorschau { font-size:20px; min-height:62px; } #tasten { gap:4px; } #tasten button { min-height:46px; border-radius:9px; } #tasten .f { font-size:16px; } .reihe { gap:6px; } .reihe button { padding:3px 10px; font-size:15px; min-height:40px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
@@ -88,7 +88,7 @@ footer { margin-top:22px; color:var(--leise); font-size:15px; } footer a { color
   <input id="qrlink" type="text" readonly inputmode="none" aria-label="Link zur Auswahl">
   <div class="reihe"><button id="kopieren" class="wichtig" autofocus>Link kopieren</button><button id="sichern">QR-Code speichern</button><button id="zu">Schließen</button></div>
 </dialog>
-<footer><a href="https://maphinf.de">maphinf.de</a><a href="https://maphinf.de/impressum.html">Impressum</a><a href="https://maphinf.de/datenschutz.html">Datenschutz</a></footer>
+<footer><span>© 2026 Patrick Hetzel, <a href="https://github.com/LilZou/mateematisch">freie Software (GPL)</a></span><a href="https://maphinf.de">MaPhInf</a><a href="https://maphinf.de/impressum.html">Impressum</a><a href="https://maphinf.de/datenschutz.html">Datenschutz</a></footer>
 <script id="kern">
 'use strict';
 /* ---------- Formeln lesen: Schulschreibweise -> Baum ----------

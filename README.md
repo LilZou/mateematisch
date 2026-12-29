@@ -17,3 +17,5 @@ Tests: `node --test tests/*.mjs`
 Das Logo beruht auf dem Entwurf aus einem Schülerprojekt.
 
 Lizenz: GPL-3.0-or-later, © 2026 Patrick Hetzel
+
+Die eingebettete Formelschrift ist ein Auszug aus STIX Two Math (SIL Open Font License 1.1, siehe `LICENSE-Schrift.txt`).

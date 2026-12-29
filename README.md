@@ -8,6 +8,7 @@
 - drei Schwierigkeiten, "Schwer" auch mit ungewohnten Schreibweisen; grundlegendes und erhöhtes Niveau
 - Aufleiten: Grundfunktionen, Summen und lineare Verkettung, im erhöhten Niveau auch ln(x) zu 1/x
 - jede richtige Schreibweise zählt, typische Fehler werden erkannt
+- nach jeder Ableitung kann man mit derselben Funktion bis zur 3. Ableitung weitermachen
 - drei Tipps und ein vollständiger Lösungsweg
 - Auswahl und Zähler bleiben nur auf dem eigenen Gerät gespeichert
 

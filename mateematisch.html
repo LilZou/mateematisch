@@ -34,6 +34,7 @@ main { display:grid; gap:16px; margin-top:10px; grid-template-areas:"wahl" "bret
 .paar { display:flex; flex-wrap:wrap; gap:0 28px; }
 #brett { grid-area:brett; align-self:start; background:var(--brett); border:4px solid var(--rand); border-radius:6px; padding:14px 16px 16px; box-shadow:0 12px 0 var(--kante), 0 16px 0 var(--rand); margin-bottom:16px; }
 #aufgabe { font-size:26px; padding:8px 0 14px; overflow-x:auto; overflow-y:hidden; text-align:center; }
+#aufgabe .vorher { font-size:.68em; color:var(--text); opacity:.75; padding-bottom:4px; }
 #blatt { background:var(--flaeche); border:2px solid var(--rand); border-radius:12px; overflow:hidden; }
 #vorschau { display:flex; align-items:center; min-height:74px; padding:6px 14px; font-size:23px; overflow-x:auto; gap:.3em; } #vorschau { cursor:text; } #vorschau span { font-size:16px; color:var(--leise); } #eingabe::placeholder { color:var(--leise); opacity:1; font:17px/1.3 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif; }
 #eingabe { display:block; width:100%; border:0; border-top:2px dashed var(--linie); border-radius:0; background:var(--feld); color:var(--text); font:20px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace; padding:9px 14px; } #eingabe:focus { outline:none; box-shadow:inset 0 0 0 3px var(--gruen); border-radius:0 0 9px 9px; }
@@ -69,7 +70,7 @@ footer { margin-top:22px; color:var(--leise); font-size:15px; } footer a { color
     <div id="blatt"><div id="vorschau"></div>
       <input id="eingabe" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Deine Lösung"></div>
     <div id="meldung" role="status" hidden></div>
-    <div id="aktionen"><button id="pruefen" class="wichtig">Prüfen</button><button id="tipp"></button><button id="zeigen">Lösung zeigen</button><button id="neu">Neue Aufgabe</button></div>
+    <div id="aktionen"><button id="pruefen" class="wichtig">Prüfen</button><button id="tipp"></button><button id="zeigen">Lösung zeigen</button><button id="weiter" hidden></button><button id="neu">Neue Aufgabe</button></div>
     <div id="tasten" role="group" aria-label="Rechentasten"></div>
   </section>
   <section id="hilfe" aria-live="polite"><p id="leer"></p><div id="hilfen" hidden><h2>Tipps</h2><ol id="liste"></ol></div></section>
@@ -169,11 +170,11 @@ function pruefe(eingabe, aufgabe) {
   const auf = aufgabe.auf, n = typeof eingabe === 'string' ? lies(eingabe) : eingabe, bild = auf ? ableitungVon : alsFn, e = bild(n), F = lies(aufgabe.f), soll = auf ? alsFn(F) : ableitungVon(F);
   if (gleich(e, soll)) return { richtig: true };
   for (const [term, hinweis] of aufgabe.fehler || []) if (gleich(e, bild(lies(term)))) return { hinweis };
-  if (gleich(alsFn(n), alsFn(F))) return { hinweis: `Das ist noch die Funktion $f(x)$ selbst. Gesucht ist ${auf ? 'eine Stammfunktion' : 'ihre Ableitung'}.` };
+  if (gleich(alsFn(n), alsFn(F))) return { hinweis: `Das ist noch die ${aufgabe.grad ? 'gegebene Funktion' : 'Funktion $f(x)$ selbst'}. Gesucht ist ${auf ? 'eine Stammfunktion' : 'ihre Ableitung'}.` };
   if (auf && gleich(alsFn(n), ableitungVon(F))) return { hinweis: 'Du hast abgeleitet. Gesucht ist hier eine Stammfunktion, also die umgekehrte Richtung.' };
   if (gleich(e, x => -soll(x))) return { hinweis: 'Fast! Nur das Vorzeichen stimmt nicht.' };
-  if (!auf && gleich(e, ableitungVon(lies(aufgabe.loesung)))) return { hinweis: 'Du hast einmal zu oft abgeleitet. Gesucht ist nur die erste Ableitung.' };
-  if (paare(e, soll).length < 8) return { hinweis: 'Dein Term ist an fast keiner Stelle definiert, an der es $f(x)$ ist. Prüfe Wurzeln, Logarithmen und Nenner.' };
+  if (!auf && gleich(e, ableitungVon(lies(aufgabe.loesung)))) return { hinweis: 'Du hast einmal zu oft abgeleitet. Gesucht ist nur die nächste Ableitung.' };
+  if (paare(e, soll).length < 8) return { hinweis: 'Dein Term ist an fast keiner Stelle definiert, an der es die gegebene Funktion ist. Prüfe Wurzeln, Logarithmen und Nenner.' };
   if (gleich(e, soll, .004)) return { hinweis: 'Sehr nah dran. Hast du gerundet? Rechne mit Brüchen statt mit gerundeten Zahlen.' };
   const p = paare(e, soll).filter(([, b]) => Math.abs(b) > 1e-6), q = p.map(([a, b]) => a / b), d = paare(e, soll).map(([a, b]) => a - b);
   if (p.length >= 8 && Math.abs(q[0]) > 1e-6 && q.every(v => nahe(v, q[0], 1e-6))) return { hinweis: 'Der Aufbau stimmt, aber ein konstanter Faktor ist falsch.' };
@@ -198,7 +199,7 @@ function mathml(n, min = 0) {
 }
 /* $...$ im Text wird zur Formel. Links von = darf ein Name stehen: f(x), f'(x), u, v'(x) … */
 function formel(t) {
-  const teile = t.split('='), name = s => { const m = /^([fFuvgh])('*)(\(x\))?$/.exec(s.trim()); return m && `<mrow><mi>${m[1]}</mi>${m[2] ? `${m[1] === 'f' ? '<mspace width="0.13em"></mspace>' : ''}<mo lspace="0" rspace="0.06em">${'′″‴'[m[2].length - 1]}</mo>` : ''}${m[3] ? '<mo>(</mo><mi>x</mi><mo>)</mo>' : ''}</mrow>`; };
+  const teile = t.split('='), name = s => { const m = /^([fFuvgh])('*)(\(x\))?$/.exec(s.trim()); return m && `<mrow>${m[2] ? `<msup><mrow><mi>${m[1]}</mi>${m[1] === 'f' ? '<mspace width="0.13em"></mspace>' : ''}</mrow><mo>${'′″‴'[m[2].length - 1]}</mo></msup>${m[3] ? '<mspace width="0.08em"></mspace>' : ''}` : `<mi>${m[1]}</mi>`}${m[3] ? '<mo>(</mo><mi>x</mi><mo>)</mo>' : ''}</mrow>`; };
   return `<math>${teile.map(s => name(s) || mathml(lies(s))).join('<mo>=</mo>')}</math>`;
 }
 const satz = t => t.split('$').map((s, i) => i % 2 ? formel(s) : s.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
@@ -523,6 +524,104 @@ const AUFTYPEN = [
   { art: 'wurzel', r: 'k', s: [2, 3], neu: (z, s) => verkettet(z, s, { gn: i => `wurzel(${i})`, G: i => `wurzel(${i})`, r: 2, positiv: 1, ein: 1, aussen: 'Schreibe den Bruch als Potenz mit dem Exponenten $-(1/2)$. Daraus wird $1/2$, und du teilst durch $1/2$.' }) }
 ];
 
+/* ---------- Weiter ableiten: f'' und f''' zu jeder Aufgabe ----------
+   Summe = Liste von Gliedern { c: Bruch, a: { Faktor: Hochzahl } }. Ein Faktor ist x, pi, ln(5), e^(…), sin(…), (3x+2) …
+   INNERES merkt sich zu jedem Faktor Art und innere Summe. */
+const INNERES = new Map([['x', { art: 'x' }], ['pi', { art: 'fest' }]]);
+const glied = (c, a = {}) => ({ c: R(c), a }), EINS = [glied(1)], istFest = k => INNERES.get(k).art === 'fest';
+function ordne(l) { /* gleiche Glieder zusammenfassen */
+  const m = new Map();
+  for (const { c, a } of l) { const e = Object.entries(a).filter(([, h]) => R(h)[0]).sort(([a], [b]) => a < b ? -1 : 1), k = JSON.stringify(e.map(([f, h]) => [f, R(h)])), alt = m.get(k); m.set(k, { c: plus(alt ? alt.c : 0, c), a: Object.fromEntries(e.map(([f, h]) => [f, R(h)])) }); }
+  return [...m.values()].filter(g => g.c[0]);
+}
+const malG = (g, h) => { const a = { ...g.a }; for (const k in h.a) a[k] = plus(a[k] || 0, h.a[k]); return glied(mal(g.c, h.c), a); };
+const malS = (l, m) => ordne(l.flatMap(g => m.map(h => malG(g, h))));
+const faktor = (text, art, innen) => { if (!INNERES.has(text)) INNERES.set(text, { art, innen }); return [glied(1, { [text]: R(1) })]; };
+function hoch(l, h) {
+  h = R(h);
+  if (l.length === 1) { const g = l[0]; let c = R(1); if (h[1] === 1) for (let i = 0; i < Math.abs(h[0]); i++) c = mal(c, h[0] > 0 ? g.c : kehr(g.c)); else if (g.c[0] !== 1 || g.c[1] !== 1) throw new Error('Wurzel einer Zahl'); return [glied(c, Object.fromEntries(Object.entries(g.a).map(([k, e]) => [k, mal(e, h)])))]; }
+  return h[0] === 1 && h[1] === 1 ? l : [glied(1, { [Object.keys(faktor(`(${zeige(l)})`, 'summe', l)[0].a)[0]]: h })];
+}
+function summeAus(n) { /* Baum -> Summe */
+  const s = summeAus, minus = l => l.map(g => glied(mal(g.c, -1), g.a));
+  switch (n.o) {
+    case 'z': return n.v ? [glied(Number.isInteger(n.v) ? n.v : R(Math.round(n.v * 1e6), 1e6))] : []; case 'x': case 'pi': return [glied(1, { [n.o]: R(1) })];
+    case 'neg': return minus(s(n.a)); case '+': return ordne([...s(n.a), ...s(n.b)]); case '-': return ordne([...s(n.a), ...minus(s(n.b))]); case '*': return malS(s(n.a), s(n.b)); case '/': return malS(s(n.a), hoch(s(n.b), -1));
+    case 'fn': { const i = s(n.a); return n.n === 'wurzel' ? hoch(i, R(1, 2)) : faktor(`${n.n}(${zeige(i)})`, i.every(g => !Object.keys(g.a).length) ? 'fest' : n.n, i); }
+    case '^': { const b = s(n.b); if (n.a.o === 'e') return faktor(`e^(${zeige(b)})`, 'exp', b); if (b.length === 1 && !Object.keys(b[0].a).length) return hoch(s(n.a), b[0].c); if (n.a.o === 'z' && n.b.o === 'x') { s({ o: 'fn', n: 'ln', a: n.a }); return faktor(`${n.a.v}^x`, 'basis', n.a.v); } }
+  }
+  throw new Error('nicht darstellbar');
+}
+/* Ableitung einer Summe; ohneInnen lässt die innere Ableitung weg (für Fehlerhinweise) */
+function leiteAb(l, ohneInnen) {
+  return ordne(l.flatMap(g => Object.keys(g.a).filter(k => !istFest(k)).flatMap(k => {
+    const { art, innen } = INNERES.get(k), h = g.a[k], rest = malG(g, glied(h, { [k]: R(-1) })), F = n => faktor(`${n}(${zeige(innen)})`, n, innen);
+    const aussen = { x: () => EINS, summe: () => EINS, exp: () => [glied(1, { [k]: R(1) })], basis: () => [glied(1, { [k]: R(1), [`ln(${innen})`]: R(1) })], sin: () => F('cos'), cos: () => F('sin').map(g => glied(-1, g.a)), ln: () => hoch(innen, -1) }[art]();
+    return malS([rest], art === 'x' || art === 'basis' || ohneInnen ? aussen : malS(aussen, leiteAb(innen)));
+  })));
+}
+/* gemeinsame Faktoren: { v: Glied, u: Summe } mit Summe = u·v; v ist null, wenn nichts auszuklammern ist */
+function klammereAus(l) {
+  if (l.length < 2) return { v: null, u: l };
+  const min = k => l.map(g => R(g.a[k] || 0)).reduce((a, b) => a[0] * b[1] <= b[0] * a[1] ? a : b), a = {};
+  for (const k of new Set(l.flatMap(g => Object.keys(g.a)))) { const m = min(k); if (m[0] && (k !== 'x' || m[1] === 1)) a[k] = m; }
+  if (!Object.keys(a).some(k => k !== 'x' && !istFest(k))) return { v: null, u: l };
+  const um = glied(1, Object.fromEntries(Object.entries(a).map(([k, h]) => [k, mal(h, -1)])));
+  const u = ordne(l.flatMap(g => { const r = malG(g, um); let s = [glied(r.c, Object.fromEntries(Object.entries(r.a).filter(([k]) => INNERES.get(k).art !== 'summe')))]; for (const [k, h] of Object.entries(r.a)) if (INNERES.get(k).art === 'summe' && h[0]) { if (h[1] !== 1 || h[0] < 0) throw new Error('nicht darstellbar'); for (let i = 0; i < h[0]; i++) s = malS(s, INNERES.get(k).innen); } return s; }));
+  /* Brüche aus der Klammer nach vorne ziehen */
+  const nenner = u.length > 1 ? u.reduce((n, g) => n * g.c[1] / ggt(n, g.c[1]), 1) : 1;
+  return { v: glied(R(1, nenner), a), u: u.map(g => glied(mal(g.c, nenner), g.a)) };
+}
+const RANGFOLGE = { fest: 0, x: 1, summe: 2, basis: 3, exp: 4, ln: 5, sin: 6, cos: 6 };
+const grad = g => Object.entries(g.a).reduce((s, [k, h]) => s + (k === 'x' ? h[0] / h[1] : 0), 0), wild = g => Object.keys(g.a).filter(k => k !== 'x' && !istFest(k)).length;
+/* potenz: negative Hochzahlen als Potenz statt als Bruch schreiben. mitte: Text einer ausgeklammerten Summe */
+function zeigeGlied(g, potenz, mitte = '') {
+  const oben = [], unten = [], p = Math.abs(g.c[0]), q = g.c[1], z = (k, h) => { const w = INNERES.get(k).art, f = w === 'sin' || w === 'cos' || w === 'ln' ? h[0] === h[1] ? k : `(${k})` : w === 'exp' && h[0] !== h[1] ? `(${k})` : k; return !potenz && h[1] === 2 && h[0] === 1 ? `wurzel(${k.replace(/^\((.*)\)$/, '$1')})` : pot(f, h); };
+  for (const [k, h] of Object.entries(g.a).sort(([a], [b]) => RANGFOLGE[INNERES.get(a).art] - RANGFOLGE[INNERES.get(b).art])) if (h[0] < 0 && !potenz) unten.push(z(k, mal(h, -1))); else oben.push([INNERES.get(k).art, z(k, h)]);
+  let t = '', stand = ''; if (mitte) { const i = oben.findIndex(([w]) => RANGFOLGE[w] > 2); oben.splice(i < 0 ? oben.length : i, 0, ['mitte', `(${mitte})`]); }
+  for (const [w, s] of oben) { t += (stand && (['basis', 'ln', 'sin', 'cos'].includes(w) || w === 'exp' && stand !== 'mitte' || ['ln', 'sin', 'cos', 'basis', 'exp'].includes(stand)) || !t && p !== 1 && (w === 'basis' || /^\d/.test(s)) ? '·' : '') + s; stand = w; }
+  const v = g.c[0] < 0 ? '-' : '';
+  if (unten.length) return `${v}((${p === 1 && t ? t : p + t})/(${q === 1 ? '' : q}${unten.join('')}))`;
+  return v + (q === 1 ? p === 1 && t ? t : p + t : `(${p}/${q})${t}`);
+}
+function zeige(l, potenz) {
+  if (!l.length) return '0';
+  const { v, u } = klammereAus(l);
+  if (v && u.length > 1) return zeigeGlied(v, potenz, zeige(u, potenz)); if (v) return zeigeGlied(malG(v, u[0]), potenz);
+  return S(...[...l].sort((a, b) => wild(b) - wild(a) || grad(b) - grad(a)).map(g => zeigeGlied(g, potenz)));
+}
+/* Folgeaufgabe: aus f' wird f'', aus f'' wird f'''. null, wenn es nicht sinnvoll weitergeht */
+function folgeAufgabe(alt) {
+  const n = (alt.grad || 1) + 1, vor = 'f' + "'".repeat(n - 1), nach = 'f' + "'".repeat(n); if (alt.auf || n > 3) return null;
+  try {
+    const l = summeAus(lies(alt.loesung)), d = leiteAb(l), aufgabe = { art: alt.art, typ: alt.typ, stufe: alt.stufe, grad: n, f: alt.loesung, loesung: zeige(d), fehler: [], weg: [], regeln: [], verlauf: [...(alt.verlauf || []), `${alt.grad > 1 ? vor.slice(0, -1) : 'f'}(x)=${alt.f}`] };
+    if (!l.some(g => Object.keys(g.a).some(k => !istFest(k))) || aufgabe.loesung.length > 110) return null;
+    let { v, u } = klammereAus(l); if (v && u.length === 1) { l.splice(0, l.length, malG(v, u[0])); v = null; }
+    const faktoren = l.length === 1 ? Object.keys(l[0].a).filter(k => !istFest(k)) : [];
+    if (v || faktoren.length > 1) { /* Produkt u·v; ein Nenner wird zur Potenz mit negativem Exponenten */
+      if (!v) { const k = faktoren.sort((a, b) => RANGFOLGE[INNERES.get(a).art] - RANGFOLGE[INNERES.get(b).art])[0], g = l[0]; u = [glied(g.c, Object.fromEntries(Object.entries(g.a).filter(([f]) => f === k || istFest(f))))]; v = glied(1, Object.fromEntries(Object.entries(g.a).filter(([f]) => f !== k && !istFest(f)))); }
+      const nenner = [...u, v].some(g => Object.values(g.a).some(h => h[0] < 0)), t = m => zeige(m, true), U = t(u), V = t([v]), dU = t(leiteAb(u)), dV = t(leiteAb([v])), dV0 = t(leiteAb([v], true)), wurzel = [...u, v].some(g => Object.values(g.a).some(h => h[1] > 1)), dU0 = t(leiteAb(u, true)), kette = dV !== dV0;
+      const form = `${kl1(U)}·${kl(V)}`, regel = (a, b) => S(a === '0' ? '' : `${kl1(a)}·${kl(V)}`, b === '0' ? '' : `${kl1(U)}·${kl(b)}`);
+      aufgabe.regeln = ['Produktregel', ...(kette ? ['Kettenregel'] : [])];
+      aufgabe.tipps = [(nenner ? 'Schreibe den Nenner als Potenz mit negativem Exponenten. ' : wurzel ? 'Schreibe die Wurzel als Potenz. ' : '') + STANDARD.produkt, `Setze $u=${U}$ und $v=${V}$.${kette ? ' Für $v$ brauchst du die Kettenregel.' : ''}`, `Damit ist $u'=${dU}$ und $v'=${dV}$.`];
+      aufgabe.weg = [...(nenner || wurzel ? [`${vor}(x)=${form}`] : []), `${nach}(x)=${regel(dU, dV)}`]; aufgabe.fehler = [[`${kl(dU)}·${kl(dV)}`, UV], ...(kette || dU !== dU0 ? [[regel(dU0, dV0), INNEN_P]] : [])];
+    } else if (faktoren.length === 1 && INNERES.get(faktoren[0]).art !== 'x' && (INNERES.get(faktoren[0]).art === 'basis' || INNERES.get(faktoren[0]).innen.length > 1 || /[x)]/.test(faktoren[0]) && zeige(leiteAb(INNERES.get(faktoren[0]).innen || EINS)) !== '1')) {
+      const k = faktoren[0], { art, innen } = INNERES.get(k), basis = art === 'basis', di = basis ? `ln(${innen})` : zeige(leiteAb(innen)), a = l[0], pform = a.a[k][0] < 0 || a.a[k][1] > 1, ohne = zeige(leiteAb(l, true), true);
+      aufgabe.regeln = ['Kettenregel']; aufgabe.tipps = [(pform ? `Schreibe ${a.a[k][1] > 1 ? 'die Wurzel' : 'den Bruch'} als Potenz: $${vor}(x)=${zeige(l, true)}$. ` : '') + STANDARD.kette, basis ? `Es ist $${k}=e^(ln(${innen})·x)$.` : `Die innere Funktion ist $${zeige(innen)}$.`, `Die innere Ableitung ist $${di}$. Die Faktoren davor bleiben stehen.`];
+      if (!basis) { aufgabe.weg = [`${nach}(x)=${kl1(ohne)}·${kl(di)}`]; if (di !== '1') aufgabe.fehler = [[ohne, innen0(art)]]; }
+    } else {
+      const produktGlied = l.find(g => Object.keys(g.a).filter(k => !istFest(k)).length > 1), potenz = l.some(g => g.a.x && (g.a.x[0] < 0 || g.a.x[1] > 1)), bsp = produktGlied || l.find(g => Object.keys(g.a).length) || l[0], t = m => zeige(m, true);
+      const innere = l.some(g => zeige(leiteAb([g])) !== zeige(leiteAb([g], true)));
+      aufgabe.regeln = [...(produktGlied ? ['Produktregel'] : []), ...(innere ? ['Kettenregel'] : []), 'Potenzregel', 'Summenregel'];
+      aufgabe.tipps = [STANDARD.summe, produktGlied ? `Beim Summanden $${zeige([produktGlied])}$ brauchst du die Produktregel.` : potenz ? `Schreibe Brüche und Wurzeln als Potenzen: $${vor}(x)=${t(l)}$.` : innere ? STANDARD.kette : l.every(g => Object.keys(g.a).every(k => k === 'x' || istFest(k))) ? STANDARD.potenz : 'Denke an die Grundableitungen: $e^x$ bleibt $e^x$, aus $sin(x)$ wird $cos(x)$, aus $cos(x)$ wird $-sin(x)$.', `Der Summand $${zeige([bsp])}$ wird zu $${zeige(leiteAb([bsp]))}$.`];
+      const einzeln = S(...l.map(g => zeige(leiteAb([g]))).filter(s => s !== '0')) || '0';
+      aufgabe.weg = [...(potenz ? [`${vor}(x)=${t(l)}`] : []), ...(produktGlied && einzeln !== aufgabe.loesung ? [`${nach}(x)=${einzeln}`] : [])];
+    }
+    return aufgabe;
+  } catch { return null; }
+}
+const innen0 = art => art === 'exp' ? innen('den Exponenten') : art === 'summe' ? INNEN : innen('das Innere');
+
 /* ---------- Zufall und Auswahl ---------- */
 function wuerfel(zufall = Math.random) {
   const von = (a, b) => a + Math.floor(zufall() * (b - a + 1));
@@ -545,7 +644,7 @@ const nochPassend = (a, wahl, muss = () => true) => a.stufe === wahl.stufe && pa
 'use strict';
 const $ = id => document.getElementById(id), ZIEL = 10;
 const lade = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mateematisch-' + k)) ?? sonst; } catch { return sonst; } }, merke = (k, v) => { try { localStorage.setItem('mateematisch-' + k, JSON.stringify(v)); } catch {} };
-let wahl = lade('wahl', { modus: 'ab', arten: ['ganz'], regeln: [], stufe: 1, erhoeht: false }), stand = lade('stand', { geloest: 0 }), aufgabe, stufeTipp, fertig, gezeigt;
+let wahl = lade('wahl', { modus: 'ab', arten: ['ganz'], regeln: [], stufe: 1, erhoeht: false }), stand = lade('stand', { geloest: 0 }), aufgabe, erste, folge, stufeTipp, fertig, gezeigt;
 wahl.arten = wahl.arten.filter(a => ARTEN[a]); if (!wahl.arten.length) wahl.arten = ['ganz']; wahl.regeln = (wahl.regeln || []).filter(r => REGELN[r]);
 
 /* ----- Auswahl ----- */
@@ -568,7 +667,7 @@ function zeigeWahl() {
   $('leer').textContent = `${auf ? 'Gib eine Stammfunktion an. Ob du + c dazuschreibst, ist egal.' : 'Leite die Funktion ab.'} Jede richtige Schreibweise zählt, du musst nichts zusammenfassen. Wenn du nicht weiterkommst, hol dir einen Tipp.`;
   document.querySelector('[data-k=c]').hidden = !auf; document.querySelector('[data-k=weg]').className = auf ? '' : 'breit';
 }
-const name = () => aufgabe.auf ? 'F(x)' : "f'(x)", ergebnis = () => `${name()}=${aufgabe.loesung}${aufgabe.auf ? '+c' : ''}`;
+const strich = n => `f${"'".repeat(n)}(x)`, name = () => aufgabe.auf ? 'F(x)' : strich(aufgabe.grad || 1), ergebnis = () => `${name()}=${aufgabe.loesung}${aufgabe.auf ? '+c' : ''}`;
 
 if (matchMedia('(max-width:600px)').matches) $('wahl').open = false;
 matchMedia('(max-width:600px)').onchange = e => $('wahl').open = !e.matches;
@@ -582,13 +681,16 @@ function zeigeStand() {
 }
 
 /* ----- Aufgabe ----- */
-function neu(muss) {
-  aufgabe = neueAufgabe(wahl, aufgabe && aufgabe.f, Math.random, muss); stufeTipp = 0; fertig = gezeigt = false;
-  $('aufgabe').innerHTML = formel('f(x)=' + aufgabe.f); $('eingabe').value = ''; $('eingabe').readOnly = false; $('liste').replaceChildren(); $('hilfen').hidden = true; $('leer').hidden = false;
+function neu(muss) { stelle(neueAufgabe(wahl, erste && erste.f, Math.random, muss)); erste = aufgabe; }
+function stelle(a) {
+  aufgabe = a; stufeTipp = 0; fertig = gezeigt = false; folge = folgeAufgabe(a);
+  $('aufgabe').innerHTML = (a.verlauf || []).map(v => `<div class="vorher">${formel(v)}</div>`).join('') + formel(`${a.grad ? strich(a.grad - 1) : 'f(x)'}=${a.f}`);
+  $('eingabe').value = ''; $('eingabe').readOnly = false; $('liste').replaceChildren(); $('hilfen').hidden = true; $('leer').hidden = false;
   melde(''); vorschau(); knopfstand(); zeigeStand();
 }
 function knopfstand() {
   $('tipp').hidden = fertig || gezeigt || stufeTipp >= 3; $('tipp').textContent = `Tipp ${stufeTipp + 1} von 3`; $('zeigen').hidden = gezeigt; $('pruefen').hidden = fertig;
+  $('weiter').hidden = !folge || !(fertig || gezeigt); if (folge) $('weiter').innerHTML = `Weiter ableiten: ${formel(strich(folge.grad))}`; $('weiter').setAttribute('aria-label', 'Diese Funktion weiter ableiten');
   $('neu').classList.toggle('wichtig', fertig); $('zeigen').textContent = fertig ? 'Lösungsweg zeigen' : 'Lösung zeigen';
 }
 function melde(html, gut) { $('meldung').hidden = !html; $('meldung').innerHTML = html; $('meldung').className = gut ? 'gut' : ''; }
@@ -638,7 +740,7 @@ $('tasten').append(...TASTEN.map(([k, bild, name, art]) => { const b = document.
 
 $('vorschau').onclick = () => { const f = $('eingabe'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); };
 $('eingabe').oninput = geaendert; $('eingabe').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); pruefen(); } };
-$('pruefen').onclick = pruefen; $('tipp').onclick = tipp; $('zeigen').onclick = zeigen; $('neu').onclick = () => { neu(); $('eingabe').focus({ preventScroll: true }); };
+$('pruefen').onclick = pruefen; $('tipp').onclick = tipp; $('zeigen').onclick = zeigen; $('weiter').onclick = () => { stelle(folge); $('eingabe').focus({ preventScroll: true }); }; $('neu').onclick = () => { neu(); $('eingabe').focus({ preventScroll: true }); };
 const wurzel = document.documentElement; function thema() { const d = wurzel.classList.contains('dunkel'); $('thema').setAttribute('aria-checked', d); $('thema').title = `Oberfläche auf ${d ? 'hell' : 'dunkel'} umschalten`; }
 $('thema').onclick = () => { const d = wurzel.classList.toggle('dunkel'); thema(); try { localStorage.setItem('mateematisch-thema', d ? 'dunkel' : 'hell'); } catch {} };
 thema(); zeigeWahl(); neu();

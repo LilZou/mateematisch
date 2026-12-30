@@ -10,6 +10,7 @@
 - jede richtige Schreibweise zählt, typische Fehler werden erkannt
 - nach jeder Ableitung kann man mit derselben Funktion bis zur 3. Ableitung weitermachen
 - Auswahl als Link oder QR-Code teilen; der Code entsteht im Browser, ohne fremden Dienst
+- nach einer vollen Tasse ohne große Mühe schlägt die Seite den nächsten Schritt vor (schwerer, neue Regel, neue Funktionsart)
 - drei Tipps und ein vollständiger Lösungsweg
 - Auswahl und Zähler bleiben nur auf dem eigenen Gerät gespeichert
 

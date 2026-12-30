@@ -41,6 +41,7 @@ main { display:grid; gap:16px; margin-top:10px; grid-template-areas:"wahl" "bret
 #vorschau { display:flex; align-items:center; min-height:74px; padding:6px 14px; font-size:23px; overflow-x:auto; gap:.3em; } #vorschau { cursor:text; } #vorschau span { font-size:16px; color:var(--leise); } #eingabe::placeholder { color:var(--leise); opacity:1; font:17px/1.3 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif; }
 #eingabe { display:block; width:100%; border:0; border-top:2px dashed var(--linie); border-radius:0; background:var(--feld); color:var(--text); font:20px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace; padding:9px 14px; } #eingabe:focus { outline:none; box-shadow:inset 0 0 0 3px var(--gruen); border-radius:0 0 9px 9px; }
 #meldung { border-radius:12px; padding:9px 14px; margin-top:10px; background:var(--rothell); color:var(--rot); font-weight:600; } #meldung.gut { background:var(--gruenhell); color:var(--text); }
+#mehr { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; border-radius:12px; padding:9px 14px; margin-top:8px; background:var(--flaeche); } #mehr p { font-weight:600; }
 #aktionen { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; } #aktionen button { flex:1 1 auto; }
 #tasten { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; } #tasten button { padding:0; min-height:48px; font-size:20px; background:var(--taste); } #tasten .f { background:var(--funktion); font-size:18px; } #tasten .breit { grid-column:span 2; } #tasten math { font-size:1em; pointer-events:none; }
 #hilfe { grid-area:hilfe; align-self:start; } #hilfe h2 { font-size:20px; margin-bottom:6px; } #hilfe ol { list-style:none; padding:0; display:grid; gap:10px; }
@@ -76,6 +77,7 @@ footer { margin-top:22px; color:var(--leise); font-size:15px; display:flex; flex
     <div id="blatt"><div id="vorschau"></div>
       <input id="eingabe" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Deine Lösung"></div>
     <div id="meldung" role="status" hidden></div>
+    <div id="mehr" role="status" hidden></div>
     <div id="aktionen"><button id="pruefen" class="wichtig">Prüfen</button><button id="tipp"></button><button id="zeigen">Lösung zeigen</button><button id="weiter" hidden></button><button id="neu">Neue Aufgabe</button></div>
     <div id="tasten" role="group" aria-label="Rechentasten"></div>
   </section>
@@ -275,7 +277,7 @@ const SUMMAND = {
 };
 function summe(z, s, sorte) {
   const f = i => s === 1 ? z.nn(6) : i < s - 1 ? echterBruch(z) : z.nn(7), l = [];
-  if (sorte === 'ganz') { const e = z.verschieden(s === 1 ? 2 : 3, 1, s === 1 ? 4 : 5).sort((a, b) => b - a); if (e[0] === 1) e[0] = 2; e.forEach((e, i) => l.push(SUMMAND.pot(f(i), e))); if (z.bis(3)) l.push(SUMMAND.pot(z.nn(9), 0)); }
+  if (sorte === 'ganz') { const e = z.verschieden(s === 1 ? z.aus([1, 2, 2, 2, 3]) : 3, 1, s === 1 ? 6 : 5).sort((a, b) => b - a); if (e[0] === 1) e[0] = 2; e.forEach((e, i) => l.push(SUMMAND.pot(f(i), e))); if (z.bis(3)) l.push(SUMMAND.pot(z.nn(9), 0)); }
   else {
     if (sorte === 'trig') { const t = z.bis(2); if (t) l.push(SUMMAND.sin(f(0))); if (t !== 1) l.push(SUMMAND.cos(f(l.length))); }
     else if (sorte === 'bruch') l.push(SUMMAND.bruch(f(0), z.von(1, 3))); else l.push(SUMMAND[sorte](f(0)));
@@ -291,6 +293,7 @@ function summe(z, s, sorte) {
   if (sorte === 'exp') fehler.push([d(t => t.art && [t.r, 'x·e^(x-1)']), 'Die Potenzregel gilt nur, wenn $x$ unten steht. Bei $e^x$ steht $x$ im Exponenten, die Ableitung ist wieder $e^x$.']);
   if (l.some(t => t.art === 'cos')) fehler.push([d(t => t.art && [t.r, 'sin(x)']), 'Achte auf das Vorzeichen: Aus $cos(x)$ wird $-sin(x)$.']);
   if (sorte === 'bruch') fehler.push([d(t => t.art && [t.dr, pot('x', 1 - t.k)]), 'Achtung beim Exponenten: 1 weniger als eine negative Zahl macht den Betrag größer. Aus $x^(-2)$ wird $x^(-3)$.'], [d(t => t.art && [mal(t.dr, -1), t.dp]), 'Beim Bruch stimmt das Vorzeichen nicht: Der negative Exponent kommt als Faktor nach vorne.']);
+  if (l.length === 1 && sorte === 'ganz') return { f: texte[0], regeln: ['Potenzregel', 'Faktorregel'], tipps: ['Hier steht nur eine Potenz von $x$. Ein Faktor davor bleibt beim Ableiten stehen.', art, `Aus $${f0.t}$ wird $${dpoly([[1, f0.e]])}$.`], weg: [], loesung: d(), fehler };
   return { f: S(...texte), regeln: [...(sorte === 'exp' ? ['Ableitung von e^x'] : sorte === 'trig' ? ['Ableitung von Sinus und Kosinus'] : sorte === 'ln' ? ['Ableitung von ln(x)'] : []), 'Potenzregel', 'Faktorregel', 'Summenregel'],
     tipps: [STANDARD.summe, (s === 3 ? VERWIRRT : '') + art, `Der Summand $${erster}$ wird zu $${dglied(f0)}$.`], weg: [...(s > 1 ? [`f(x)=${ordnung}`] : []), ...(potenz ? [`f(x)=${potenz}`, `f'(x)=${S(...l.map(t => T(t.dr, t.dp || t.dt)))}`] : [])], loesung: d(), fehler };
 }
@@ -490,7 +493,7 @@ const AUFSUMMAND = {
 };
 function summeAuf(z, s, sorte) {
   const l = [], f = (teiler = 1) => s === 1 ? teiler * z.nn(4) : s === 3 && l.length < 2 ? echterBruch(z) : z.nn(7), A = AUFSUMMAND;
-  if (sorte === 'ganz') { z.verschieden(s === 1 ? 2 : 3, 1, s === 1 ? 3 : 4).sort((a, b) => b - a).forEach(e => l.push(A.pot(f(e + 1), e))); if (z.bis(3)) l.push(A.pot(z.nn(9), 0)); }
+  if (sorte === 'ganz') { const e = z.verschieden(s === 1 ? z.aus([1, 2, 2, 2, 3]) : 3, 1, 4).sort((a, b) => b - a); if (e[0] === 1) e[0] = 2; e.forEach(e => l.push(A.pot(f(e + 1), e))); if (z.bis(3)) l.push(A.pot(z.nn(9), 0)); }
   else {
     if (sorte === 'trig') { const t = z.bis(2); if (t) l.push(A.sin(f())); if (t !== 1) l.push(A.cos(f())); }
     else if (sorte === 'bruch') { const n = z.von(2, 4); l.push(A.bruch(f(n - 1), n)); } else if (sorte === 'wurzel') l.push(s > 1 && z.bis(1) ? A.kehrwurzel(f()) : A.wurzel(f(3))); else l.push(A[sorte](f()));
@@ -505,6 +508,7 @@ function summeAuf(z, s, sorte) {
   if (l.some(t => t.e === 0)) fehler.push([alle(t => t.e === 0 && [0]), 'Auch die Zahl ohne $x$ muss aufgeleitet werden. Aus $5$ wird $5x$.'], [alle(t => t.e === 0 && [t.r, 'x^2']), 'Prüfe die Zahl ohne $x$: Aus $5$ wird $5x$.']);
   if (sorte === 'trig') fehler.push([alle(t => t.trig && [mal(t.Fr, -1), t.Ft]), 'Achte auf das Vorzeichen: Aus $sin(x)$ wird $-cos(x)$, aus $cos(x)$ wird $sin(x)$.']);
   if (sorte === 'bruch') fehler.push([alle(t => t.k && [mal(t.r, R(1, -t.k - 1)), pot('x', -t.k - 1)]), 'Achtung beim Exponenten: 1 mehr als $-3$ ist $-2$, nicht $-4$.'], [alle(t => t.k && [mal(t.Fr, -1), t.Fp]), 'Beim Bruch stimmt das Vorzeichen nicht: Du teilst durch einen negativen Exponenten.']);
+  if (l.length === 1 && sorte === 'ganz') return { f: texte[0], regeln: ['Potenzregel rückwärts', 'Faktorregel'], tipps: ['Hier steht nur eine Potenz von $x$. Ein Faktor davor bleibt beim Aufleiten stehen.', art, `Aus $${l[0].t}$ wird $${T(R(1, l[0].e + 1), l[0].Ft)}$.`], weg: [], loesung: alle(), fehler, zusatz: PROBE };
   return { f: S(...texte), regeln: ['Summanden einzeln aufleiten'], tipps: ['Leite jeden Summanden einzeln auf. Konstante Faktoren bleiben stehen, und aus einer Zahl wie $5$ wird $5x$.', (s === 3 ? VERWIRRT : '') + art, `Der Summand $${erster}$ wird zu $${F(l[0])}$.`],
     weg: [...(s > 1 ? [`f(x)=${ordnung}`] : []), ...(potenz ? [`f(x)=${potenz}`, `F(x)=${S(...l.map(t => T(t.Fr, t.Fp || t.Ft)))}`] : [])], loesung: alle(), fehler, zusatz: PROBE };
 }
@@ -656,6 +660,17 @@ function neueAufgabe(wahl, letzte = '', zufall = Math.random, muss = () => true)
 }
 const nochPassend = (a, wahl, muss = () => true) => a.stufe === wahl.stufe && passende(wahl).includes(a.typ) && muss(a.typ);
 
+/* Lief eine ganze Tasse gut? lauf zählt seit der letzten Änderung der Auswahl: n gelöst, muehe davon mit Tipp oder mehreren Fehlversuchen, gezeigt Lösungen angesehen */
+const sitzt = (lauf, ziel) => lauf.n >= ziel && !lauf.gezeigt && lauf.muehe <= ziel / 5;
+/* Nächste Schritte zu einer Auswahl: erst schwerer, dann je eine neue Regel und Funktionsart (wieder von leicht an). muss: das Neue kommt gleich in der ersten Aufgabe vor */
+function vorschlaege(wahl) {
+  if (wahl.stufe < 3) return [{ text: 'Schwierigkeit erhöhen', wahl: { ...wahl, stufe: wahl.stufe + 1 } }];
+  const g = wirksam(wahl), l = [], regel = Object.keys(REGELN).find(r => !g.includes(r) && wirksam({ ...wahl, regeln: [r] }).length), art = Object.keys(ARTEN).find(a => !wahl.arten.includes(a));
+  if (regel) l.push({ text: `${wahl.modus === 'auf' ? 'Lineare Verkettung' : REGELN[regel]} dazunehmen`, wahl: { ...wahl, regeln: [...g, regel], stufe: 1 }, muss: t => t.r.includes(regel) });
+  if (art) l.push({ text: `${art === 'wurzel' && (wahl.modus === 'auf' || !wahl.erhoeht) ? 'Wurzel' : ARTEN[art]} dazunehmen`, wahl: { ...wahl, arten: Object.keys(ARTEN).filter(a => a === art || wahl.arten.includes(a)), stufe: 1 }, muss: t => t.art === art });
+  return l;
+}
+
 /* ---------- Auswahl als Link: #ab-ganz.exp-kp-2-e ---------- */
 const alsLink = w => [w.modus === 'auf' ? 'auf' : 'ab', w.arten.join('.'), wirksam(w).join('') || 'o', w.stufe, w.erhoeht ? 'e' : 'g'].join('-');
 /* gibt null zurück, wenn der Text keine gültige Auswahl ist */
@@ -697,14 +712,15 @@ function qrCode(text) {
 'use strict';
 const $ = id => document.getElementById(id), ZIEL = 10;
 const lade = (k, sonst) => { try { return JSON.parse(localStorage.getItem('mateematisch-' + k)) ?? sonst; } catch { return sonst; } }, merke = (k, v) => { try { localStorage.setItem('mateematisch-' + k, JSON.stringify(v)); } catch {} };
-let wahl = lade('wahl', { modus: 'ab', arten: ['ganz'], regeln: [], stufe: 1, erhoeht: false }), stand = lade('stand', { geloest: 0 }), aufgabe, erste, folge, stufeTipp, fertig, gezeigt;
+let wahl = lade('wahl', { modus: 'ab', arten: ['ganz'], regeln: [], stufe: 1, erhoeht: false }), stand = lade('stand', { geloest: 0 }), aufgabe, erste, folge, stufeTipp, fertig, gezeigt, versuche, lauf;
+const neuerLauf = () => { lauf = { n: 0, muehe: 0, gezeigt: 0 }; }; neuerLauf();
 wahl.arten = wahl.arten.filter(a => ARTEN[a]); if (!wahl.arten.length) wahl.arten = ['ganz']; wahl.regeln = (wahl.regeln || []).filter(r => REGELN[r]);
 
 /* ----- Auswahl ----- */
 /* Einschalten: sofort eine Aufgabe zur gewählten Schaltfläche. Ausschalten: Aufgabe bleibt, solange sie noch passt.
    klick gibt die Bedingung zurück, die der Aufgabentyp nach dem Einschalten erfüllen muss */
 function knoepfe(ort, liste, an, klick) {
-  $(ort).replaceChildren(...liste.map(([wert, text]) => { const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', an(wert)); b.onclick = () => { const muss = klick(wert) || undefined; merke('wahl', wahl); zeigeWahl(); if (!nochPassend(aufgabe, wahl, muss)) neu(muss); }; return b; }));
+  $(ort).replaceChildren(...liste.map(([wert, text]) => { const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-pressed', an(wert)); b.onclick = () => { const muss = klick(wert) || undefined; merke('wahl', wahl); neuerLauf(); zeigeWahl(); if (!nochPassend(aufgabe, wahl, muss)) neu(muss); }; return b; }));
 }
 const umschalten = (liste, w) => liste.includes(w) ? liste.filter(a => a !== w) : [...liste, w];
 function zeigeWahl() {
@@ -736,7 +752,7 @@ function zeigeStand() {
 /* ----- Aufgabe ----- */
 function neu(muss) { stelle(neueAufgabe(wahl, erste && erste.f, Math.random, muss)); erste = aufgabe; }
 function stelle(a) {
-  aufgabe = a; stufeTipp = 0; fertig = gezeigt = false; folge = folgeAufgabe(a);
+  aufgabe = a; stufeTipp = versuche = 0; fertig = gezeigt = false; $('mehr').hidden = true; folge = folgeAufgabe(a);
   $('aufgabe').innerHTML = (a.verlauf || []).map(v => `<div class="vorher">${formel(v)}</div>`).join('') + formel(`${a.grad ? strich(a.grad - 1) : 'f(x)'}=${a.f}`);
   $('eingabe').value = ''; $('eingabe').readOnly = false; $('liste').replaceChildren(); $('hilfen').hidden = true; $('leer').hidden = false;
   melde(''); vorschau(); knopfstand(); zeigeStand();
@@ -752,16 +768,23 @@ function tipp() { eintrag(`Tipp ${stufeTipp + 1}`, satz(aufgabe.tipps[stufeTipp]
 function zeigen() {
   const s = l => l.map(t => `<div class="schritt">${formel(t)}</div>`).join(''), ende = ergebnis();
   eintrag('Lösungsweg', `<div>${satz(aufgabe.regeln.map(r => r.replace('e^x', '$e^x$').replace('ln(x)', '$ln(x)$')).join(', ').replace(', oder', ' oder'))}</div>${aufgabe.weg2 ? '<div class="schritt">Mit der Quotientenregel:</div>' : ''}${s([...aufgabe.weg, ende])}${aufgabe.weg2 ? '<div class="schritt">Oder als Produkt:</div>' + s([...aufgabe.weg2, ende]) : ''}${aufgabe.zusatz ? satz(aufgabe.zusatz) : ''}`, 'loesung');
-  gezeigt = true; knopfstand();
+  if (!fertig && !gezeigt) lauf.gezeigt++; gezeigt = true; knopfstand();
 }
 function pruefen() {
   if (fertig) return neu();
   const t = $('eingabe').value; let e;
   if (mitLuecken(t).includes('□')) return melde(t.trim() ? 'Da ist noch ein Feld leer.' : 'Gib zuerst deine Lösung ein.');
   try { e = pruefe(t, aufgabe); } catch (f) { return melde(satz(f.message.replace(/\$/g, ''))); }
-  if (!e.richtig) return melde(e.hinweis ? satz(e.hinweis) : 'Das stimmt noch nicht. Vergleiche Schritt für Schritt oder hol dir einen Tipp.');
-  fertig = true; $('eingabe').readOnly = true; if (!gezeigt) { stand.geloest++; merke('stand', stand); }
+  if (!e.richtig) { versuche++; return melde(e.hinweis ? satz(e.hinweis) : 'Das stimmt noch nicht. Vergleiche Schritt für Schritt oder hol dir einen Tipp.'); }
+  fertig = true; $('eingabe').readOnly = true; if (!gezeigt) { stand.geloest++; merke('stand', stand); lauf.n++; if (stufeTipp || versuche > 1) lauf.muehe++; }
   melde('Richtig! ' + (gezeigt ? 'Die nächste schaffst du ohne Lösung.' : `Zum Vergleich: ${formel(ergebnis())}`), true); knopfstand(); zeigeStand();
+  if (!gezeigt && stand.geloest % ZIEL === 0) { if (sitzt(lauf, ZIEL)) schlageVor(); neuerLauf(); }
+}
+/* Volle Tasse ohne große Mühe: nächste Schritte anbieten. Wer nicht will, übt einfach weiter */
+function schlageVor() {
+  const l = vorschlaege(wahl); if (!l.length) return;
+  const p = document.createElement('p'); p.textContent = 'Das sitzt! Lust auf mehr?';
+  $('mehr').replaceChildren(p, ...l.map(v => { const b = document.createElement('button'); b.textContent = v.text; b.onclick = () => { wahl = v.wahl; merke('wahl', wahl); neuerLauf(); zeigeWahl(); neu(v.muss); $('eingabe').focus({ preventScroll: true }); }; return b; })); $('mehr').hidden = false;
 }
 
 /* ----- Eingabe ----- */
@@ -799,7 +822,7 @@ $('thema').onclick = () => { const d = wurzel.classList.toggle('dunkel'); thema(
 /* ----- Auswahl teilen ----- */
 function linkUebernehmen() { /* Aufruf über einen geteilten Link: Auswahl einstellen, danach gehört sie den Lernenden */
   const w = ausLink(location.hash); if (!w) return false;
-  wahl = w; merke('wahl', wahl); try { history.replaceState(null, '', location.pathname + location.search); } catch {} return true;
+  wahl = w; merke('wahl', wahl); neuerLauf(); try { history.replaceState(null, '', location.pathname + location.search); } catch {} return true;
 }
 onhashchange = () => { if (linkUebernehmen()) { $('qr').close(); zeigeWahl(); neu(); } };
 $('teilen').onclick = () => {

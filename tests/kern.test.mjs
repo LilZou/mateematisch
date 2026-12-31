@@ -40,3 +40,4 @@ test('Zu jeder Auswahl gibt es Aufgaben mit genau den gewählten Regeln', () => 
   }
 });
 test('Unfertige Eingaben erscheinen in der Vorschau mit leeren Feldern', () => { for (const t of ['', '2+', '()/()', 'x^()', '3x·', 'sin', 'sin()', '√()', 'e^(', '(2x)/()', '-']) { const l = K.mitLuecken(t); assert.ok(l.includes('□'), t); assert.match(K.formel("f'(x)=" + l), /□/); } assert.equal(K.mitLuecken('2x+1'), '2x+1'); });
+test('Version steht genau einmal als Datum in der Fußzeile', () => assert.equal(readFileSync(new URL('../mateematisch.html', import.meta.url), 'utf8').match(/<span class="version">Version \d\d\.\d\d\.\d{4}(-\d+)?<\/span>/g)?.length, 1));
